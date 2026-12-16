@@ -13,8 +13,8 @@
 - Programmed and verified the PA6 signal-check image over ST-Link. Three PA6-to-PA0 loopback reads after reset each reported 1,519 ticks high and 3,029 ticks per frame, within one tick of the configured intervals. The servo stayed unplugged. See the [characterization log](docs/servo-experiment-log.md).
 - The user observed pan motion on power-up with its signal connected to PA6 and the tilt assembly attached but electrically disconnected. The pan servo is secured to a fixed base that the user chose as the angular reference. The angle and settling behavior have yet to be recorded.
 - The supplied fixture photos document the initial position. Readback from the running PA6 timer confirmed a 1,520-tick high interval and a 3,030-tick frame. The initial position is the local angular zero. Photos at distinct commands and a measured angle change are pending.
-- The first command change to 1,570 high ticks produced no visible pan motion according to the user. TIM3 was running and PA6 toggled on MCU pin readback. Check the servo connector, common ground and servo power before interpreting the result or increasing the step.
-- The user confirmed the signal connection and common ground, reported slight movement at 1,470 high ticks, and supplied a photo of that pose. PA6 is back at the verified 1,520-tick command. A matching baseline photo and an angle measurement are pending.
+- The first command change to 1,570 high ticks produced no visible pan motion according to the user. TIM3 was running and PA6 toggled on MCU pin readback. Servo voltage under load remains unmeasured.
+- The user confirmed slight movement at 1,470 high ticks and a return at the verified 1,520-tick command. Registered photos show about 4° of image-plane rotation between the two poses. Physical shaft angle remains uncalibrated because the images were oblique. See the [characterization log](docs/servo-experiment-log.md).
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
@@ -27,4 +27,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Continue the first powered pan trial in the [bench procedure](docs/single-servo-characterization.md). Mark the settled pan pose as a local zero and record the fixture and supply conditions. Compare the angle at a nearby verified pulse width with this reference. Check the IMU separately before using it for timing.
+Continue the powered pan trial in the [bench procedure](docs/single-servo-characterization.md). Use a protractor centered on the pan shaft or a perpendicular overhead view with a fixed reference to measure the angular difference between nearby commands. Record the fixture, supply conditions and measurement resolution. Check the IMU separately before using it for timing.
