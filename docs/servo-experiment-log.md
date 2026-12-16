@@ -36,3 +36,9 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 - The user connected the pan servo signal to PA6, unplugged the tilt servo electrically, and kept the tilt assembly attached mechanically. On applying power, the user observed the pan servo rotate the assembly. This is a motion observation with the tilt assembly attached.
 - The flashed firmware's nominal command is 1,520 high ticks per 3,030-tick frame. A live verification attempt was blocked by USB permissions. No angle value or settling behavior was reported for this observation.
 - The user secured the pan servo to a fixed base and chose the attachment as the stationary reference. Align a moving index with a mark on the attachment at the settled position to establish local zero. Capture the next angle against those marks with the same fixture and supply.
+
+## 2026-12-16 · Powered pan baseline check
+
+- The user supplied front and oblique overhead photos of the fixed-base fixture at the initial pan position. The photos document the attached tilt assembly and cable arrangement. They show one commanded pose from different angles, so they provide no measured angular displacement. Use this pose as the local zero.
+- Read the running TIM3 configuration over ST-Link V2 at 480 kHz SWD. PA6 was enabled. The prescaler divided by eight, the programmed high interval was 1,520 counts, and the programmed frame was 3,030 counts. OpenOCD reported about 3.27 V at the STM32 target. This is the debugger's target-voltage reading. Servo supply voltage under motion was not measured.
+- The bench remains at the initial command. The next measurements need a visible fixed reference and moving index in the same overhead view at each settled pose.
