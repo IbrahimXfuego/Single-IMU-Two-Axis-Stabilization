@@ -8,4 +8,4 @@ The supervisor wants mathematical understanding, actual experimental actuator ch
 
 User: final-year Electronics and Computer Science student with Honours in Robotics. Explain engineering from first principles; avoid opaque firmware dumps. Work in small independently verified steps, distinguish measurements from hypotheses, and preserve reproducibility.
 
-Immediate scope: confirm the first servo's mechanical and electrical bench constraints, check the existing IMU calibration and communication after remounting, and characterize the servo with its base fixed. Hardware trials remain pending.
+Immediate scope: verify the STM32 pulse output and characterize the first servo's settled angle with its base fixed. Use VS Code with PlatformIO and ST-Link V2. Check the existing IMU calibration and communication after remounting, before using the IMU for later motion measurements. Hardware trials remain pending.

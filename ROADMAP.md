@@ -4,9 +4,11 @@
 - [x] Verify the inherited files and replay the saved calibration from raw captures.
 - [x] Draft the [single-servo bench procedure](docs/single-servo-characterization.md).
 - [x] Obtain the model number of the first servo from the user (JX PDI-6225MG-300).
-- [ ] Verify sensor communication and calibration sanity after mounting.
+- [x] Build the standalone STM32 pulse and loopback check in PlatformIO.
+- [ ] Verify the STM32 pulse waveform with the servo disconnected.
 - [ ] Verify bench hardware and safe electrical and mechanical bounds.
 - [ ] Measure the settled angle versus pulse width on one servo.
+- [ ] Verify sensor communication and calibration sanity after mounting, before using the IMU for motion measurements.
 - [ ] Record and verify single-servo step response and timing.
 - [ ] Analyze the measurements and validate a candidate actuator model.
 - [ ] Migrate relevant acquisition firmware to STM32F103C6T6A.

@@ -8,6 +8,8 @@ Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEX
 
 Use the [single-servo bench procedure](docs/single-servo-characterization.md) for the remounted IMU check and actuator tests. Record new sessions in the [characterization log](docs/servo-experiment-log.md).
 
+Open [the STM32 signal-check folder](firmware/stm32/servo_signal_check/) as a separate VS Code PlatformIO project. It uses ST-Link V2 to program the STM32F103C6 and generates a fixed pulse for measurement with the servo disconnected.
+
 ## Existing ESP8266 calibration tooling
 
 - Python dependencies: `python -m pip install -r requirements.txt`.

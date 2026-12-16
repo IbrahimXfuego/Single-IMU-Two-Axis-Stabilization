@@ -1,16 +1,36 @@
 # Single-servo bench characterization
 
-The goal is to measure how one positional servo responds to changes in control pulse width with its base fixed. Work through the steps in order and review the evidence from each before moving on. The immediate experiment is the unpowered-servo IMU check.
+The goal is to measure how one positional servo responds to changes in control pulse width with its base fixed. Start with the STM32 output check, then measure settled horn position against a pointer and scale. The IMU is unnecessary for these first two tests.
 
 ## 1. Identify the hardware and operating bounds
 
 The first servo is the **JX PDI-6225MG-300**, identified by the user. The product listing gives speed ratings of 0.25 s per 60° at 4.8 V and 0.21 s per 60° at 6.0 V. It lists a nominal 1,520 µs pulse and 330 Hz frame rate. Its stated 300° maximum conflicts with the 320° given in the same listing for 500–2,500 µs. A distributor gives 295° and lists a different deadband. Treat these as published specifications with discrepancies and establish the usable travel on the actual fixture. [JX product listing](https://www.reacherbrushless.com/product/product-6-423.html) · [Distributor specifications](https://www.asiatees.com/display?c=product-int&id=165768)
 
 - Check the label and any unit-specific instructions for the connector pinout, logic level, accepted frame periods and peak current requirements. The listed voltages are test points for the quoted performance. Confirm the bench supply and command source before choosing the operating settings.
+- The available servo supply is nominally 5 V, 1 A. Record its voltage at the servo during the unloaded trial and note any current limiting, reset, or unexpected motion. Suitability for loaded or repeated moves remains to be established.
 - Record the available supply and its current capability, pulse source, fixture, angle reference, and waveform capture equipment. Check signal compatibility, the supply return connection, and how servo power can be cut quickly.
-- Fix the servo body to a stationary fixture. Begin with the horn clear of linkages and hard stops. Secure the IMU and provide cable slack for the planned motion. Choose an interior command interval based on the confirmed specification and fixture clearance before applying power. Stop if the horn binds or the supply dips enough to reset the electronics.
+- Fix the servo body to a stationary fixture. Begin with the horn clear of linkages and hard stops. Choose an interior command interval based on the confirmed specification and fixture clearance before applying power. Use a separately regulated servo supply with verified current capacity and a common ground with the STM32. Stop if the horn binds or the supply dips enough to reset the electronics.
 
-## 2. Check the remounted MPU-6500
+## 2. Verify the STM32 output with the servo disconnected
+
+Open the folder containing [the signal-check project](../firmware/stm32/servo_signal_check/platformio.ini) in VS Code with PlatformIO. It targets the STM32F103C6T6A with CMSIS and selects ST-Link for programming and debugging. Connect SWDIO to PA13, SWCLK to PA14, and ground to ground. Connect NRST if available. Use the ST-Link adapter to power the target only if its documentation identifies a regulated 3.3 V output. The original ST-LINK/V2 uses a target-voltage reference input and expects the STM32 board to be powered separately. [PlatformIO board profile](https://docs.platformio.org/en/latest/boards/ststm32/genericSTM32F103C6.html) · [ST-LINK/V2 manual](https://www.st.com/resource/en/user_manual/dm00026748-st-link-v2-in-circuit-debugger-programmer-for-stm8-and-stm32-stmicroelectronics.pdf)
+
+With the servo unplugged, fit a jumper from PA8 (TIM1 output) to PA0 (TIM2 capture input). In PlatformIO, build and launch **Debug** for the `servo_signal_check` environment. Debug loads the firmware via ST-Link. Continue past the initial breakpoint, wait briefly, then pause and inspect the two globals in **Watch**.
+
+| Watch expression | Expected count | Meaning |
+| --- | ---: | --- |
+| `measured_high_ticks` | About 1,520 | Time from rising to falling edge |
+| `measured_frame_ticks` | About 3,030 | Time between successive rising edges |
+
+The width is the command and the period controls how often it repeats. TIM1 and TIM2 count nominal microseconds using the same internal oscillator. A reading near the expected count verifies the timer setup and that the signal reached the PA0 input. Measure absolute timing accuracy and voltage with an independent instrument if needed. Record the observed counts and remove the jumper after the check. The firmware generates only this fixed test waveform. Use the verification and the servo's input requirements to choose the first powered test command. [STM32F103C6 pinout](https://www.st.com/resource/en/datasheet/stm32f103c6.pdf#page=27) · [STM32F1 reference manual](https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107-advanced-armbased-32bit-mcus-stmicroelectronics.pdf)
+
+## 3. Measure settled angle versus pulse width
+
+With the signal and power arrangement verified, secure a lightweight pointer to the horn and align a stationary protractor with the shaft. Record a reference mark and the smallest readable angle increment. Start with one verified interior pulse width, let the horn settle, and record the measured angle. Repeat with one nearby interior pulse width. Record the actual pulse at the servo input if the equipment allows. Keep the fixture and load fixed, and record supply voltage and command approach direction. Repeat in both directions before adding more points within the verified interval.
+
+Pulse width is the input and measured horn angle is the output. Their local slope, change in angle divided by change in pulse width, gives degrees per microsecond over the tested interval. Scatter across repeats gives repeatability. Comparing the same command approached from each direction can reveal direction dependence. A difference alone cannot identify the internal cause. Keep angles continuous across the reference wrap if the tested interval crosses it.
+
+## 4. Check the remounted MPU-6500 before IMU-based timing
 
 Leave servo power disconnected. Rigidly mount the calibrated module and record the fixture, the intended joint-axis direction in sensor coordinates, and the mounting pose. Run the existing ESP8266 `imu_stream` firmware. Check startup diagnostics for I²C address `0x68`, identity `0x70` and a clean `mpu6500_raw_v1` stream. Record the serial port, firmware revision, warm-up time and any I²C diagnostics. The previous breadboard connections lost contact during repositioning, so verify strain relief before collecting data.
 
@@ -27,13 +47,7 @@ python3 -m src.calibration.log_imu "$PORT" "$CAPTURE" --seconds 15 --calibration
 
 Look for a continuous stream near 100 Hz with zero sequence gaps, irregular intervals, and clipped axes. At rest, the mean corrected gyro rates should be near zero and the mean corrected specific-force magnitude close to 1 g. Record the force direction relative to the fixture. Compare the gyro means, variability and temperature with the inherited stationary check, and the force magnitude with the inherited flat and tilted results. These earlier readings are comparison points at their recorded poses and temperatures. Document and investigate any material change before collecting powered data. A second known, still pose can help check axis signs without repeating the six-face calibration.
 
-## 3. Measure settled angle versus pulse width
-
-After confirming the hardware and remount check, start with a small step between two documented interior pulse widths. Measure the actual pulse at the servo input if the equipment allows. Read settled horn angle against a marked scale or other independent fixture reference. Record the zero reference, angle resolution, supply voltage, load and command approach direction. Repeat the step in both directions before adding more points within the verified interval.
-
-Pulse width is the input and measured horn angle is the output. Their local slope, change in angle divided by change in pulse width, gives degrees per microsecond over the tested interval. Scatter across repeats gives repeatability. Comparing the same command approached from each direction can reveal direction dependence. A difference alone cannot identify the internal cause. Keep angles continuous across the reference wrap if the tested interval crosses it.
-
-## 4. Measure response to a timed step
+## 5. Measure response to a timed step
 
 Use the first valid waveform capture to decide which timing metrics the apparatus can resolve. Record the first changed pulse at the servo input and the motion measurement on a shared timebase, or use a shared event with a measured alignment uncertainty. A measurement of command issue time can be retained separately to quantify scheduling delay. Define motion onset against the stationary rate noise using a documented threshold and persistence rule. Record command-to-detected-motion delay, peak rate, and the time to enter and stay inside a declared band around final position when the data supports it. Repeat in both directions and keep per-run values.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 · First STM32 servo bench build
+
+- Added a standalone PlatformIO project for the STM32F103C6 using ST-Link V2. It generates a fixed test pulse and exposes hardware loopback counts over SWD when PA8 is wired to PA0.
+- Built the firmware in debug mode and reordered the bench procedure to measure the servo's settled position before using the IMU for timing.
+
 ## 2026-12-16 · GitHub import
 
 - Verified access to the private repository and prepared the project import as a continuation of its original `main` commit.
