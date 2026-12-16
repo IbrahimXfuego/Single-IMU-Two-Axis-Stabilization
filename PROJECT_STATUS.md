@@ -12,7 +12,7 @@
 - The standalone STM32 signal-check project built in PlatformIO debug mode using `ststm32@20.1.0` and the `genericSTM32F103C6` board profile. The ELF exposes both loopback readings for SWD debugging.
 - Programmed and verified the PA6 signal-check image over ST-Link. Three PA6-to-PA0 loopback reads after reset each reported 1,519 ticks high and 3,029 ticks per frame, within one tick of the configured intervals. The servo stayed unplugged. See the [characterization log](docs/servo-experiment-log.md).
 - The user observed pan motion on power-up with its signal connected to PA6 and the tilt assembly attached but electrically disconnected. The pan servo is secured to a fixed base that the user chose as the angular reference. The angle and settling behavior have yet to be recorded.
-- The supplied fixture photos document the initial position. Readback from the running PA6 timer confirmed a 1,520-tick high interval and a 3,030-tick frame. The initial position is the local angular zero. Photos at distinct commands and a measured angle change are pending.
+- The supplied fixture photos document the initial position. Readback from the running PA6 timer confirmed a 1,520-tick high interval and a 3,030-tick frame. The initial position is the local angular zero.
 - The first command change to 1,570 high ticks produced no visible pan motion according to the user. TIM3 was running and PA6 toggled on MCU pin readback. Servo voltage under load remains unmeasured.
 - The user confirmed slight movement at 1,470 high ticks and a return at the verified 1,520-tick command. Registered photos show about 4° of image-plane rotation between the two poses. Physical shaft angle remains uncalibrated because the images were oblique. See the [characterization log](docs/servo-experiment-log.md).
 
@@ -27,4 +27,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Continue the powered pan trial in the [bench procedure](docs/single-servo-characterization.md). Use a protractor centered on the pan shaft or a perpendicular overhead view with a fixed reference to measure the angular difference between nearby commands. Record the fixture, supply conditions and measurement resolution. Check the IMU separately before using it for timing.
+Use the roughly 4° photographic change as a provisional estimate for framing the next trial. Record three round trips between 1,520 and 1,470 high ticks with a pointer and fixed angle scale visible. Read settled position and repeatability, then measure motion duration and settling. Use a synchronized command marker to measure command-to-motion delay. See the [bench procedure](docs/single-servo-characterization.md).
