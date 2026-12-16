@@ -30,3 +30,9 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 
 - Moved the PWM output to TIM3 channel 1 on PA6, retaining TIM2 capture on PA0. Built the revised firmware in PlatformIO debug mode and programmed and verified it through ST-Link V2 at 480 kHz SWD. The user left the servo unplugged.
 - The first two reads and three additional reads after reset all showed 1,519 high ticks and 3,029 frame ticks. The verification accepted deviations up to one tick from the configured 1,520 and 3,030 counts. Both timers use the same nominal clock, so this verifies the pulse reaching PA0 in timer counts. Absolute timing and the servo's angle remain unmeasured.
+
+## 2026-12-16 · First powered pan observation
+
+- The user connected the pan servo signal to PA6, unplugged the tilt servo electrically, and kept the tilt assembly attached mechanically. On applying power, the user observed the pan servo rotate the assembly. This is a motion observation with the tilt assembly attached.
+- The flashed firmware's nominal command is 1,520 high ticks per 3,030-tick frame. A live verification attempt was blocked by USB permissions. No angle value or settling behavior was reported for this observation.
+- The user secured the pan servo to a fixed base and chose the attachment as the stationary reference. Align a moving index with a mark on the attachment at the settled position to establish local zero. Capture the next angle against those marks with the same fixture and supply.

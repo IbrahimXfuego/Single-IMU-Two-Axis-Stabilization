@@ -28,6 +28,8 @@ The width is the command and the period controls how often it repeats. TIM3 and 
 
 With the signal and power arrangement verified, secure a lightweight pointer to the horn and align a stationary protractor with the shaft. Record a reference mark and the smallest readable angle increment. Start with one verified interior pulse width, let the horn settle, and record the measured angle. Repeat with one nearby interior pulse width. Record the actual pulse at the servo input if the equipment allows. Keep the fixture and load fixed, and record supply voltage and command approach direction. Repeat in both directions before adding more points within the verified interval.
 
+If the first powered motion happened before an angle scale was aligned, use the settled pose as a local zero. Align a mark on the fixed base with a pointer or straight edge on the rotating stage. Keep the marks in place for the second command. For pan with the tilt bracket attached, record its orientation and keep it fixed relative to the rotating stage between commands. The second reading is an angular displacement from this baseline. Record the measurement resolution and sign convention.
+
 Pulse width is the input and measured horn angle is the output. Their local slope, change in angle divided by change in pulse width, gives degrees per microsecond over the tested interval. Scatter across repeats gives repeatability. Comparing the same command approached from each direction can reveal direction dependence. A difference alone cannot identify the internal cause. Keep angles continuous across the reference wrap if the tested interval crosses it.
 
 ## 4. Check the remounted MPU-6500 before IMU-based timing

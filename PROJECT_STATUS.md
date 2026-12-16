@@ -11,16 +11,17 @@
 - Reanalysis of the historical stationary and tilted captures is recorded in the [characterization log](docs/servo-experiment-log.md). A firmware rebuild and remounted hardware check are still pending.
 - The standalone STM32 signal-check project built in PlatformIO debug mode using `ststm32@20.1.0` and the `genericSTM32F103C6` board profile. The ELF exposes both loopback readings for SWD debugging.
 - Programmed and verified the PA6 signal-check image over ST-Link. Three PA6-to-PA0 loopback reads after reset each reported 1,519 ticks high and 3,029 ticks per frame, within one tick of the configured intervals. The servo stayed unplugged. See the [characterization log](docs/servo-experiment-log.md).
+- The user observed pan motion on power-up with its signal connected to PA6 and the tilt assembly attached but electrically disconnected. The pan servo is secured to a fixed base that the user chose as the angular reference. The angle and settling behavior have yet to be recorded.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
 - Verify the servo connector, bench supply and fixture before the first powered trial. The user has a 5 V, 1 A servo supply and no oscilloscope. With the STM32 powered through this ST-Link, OpenOCD reported approximately 3.27 V at the target. The servo supply's behavior on this fixture remains unmeasured.
 - Remounted IMU sanity check before later IMU-based motion and timing measurements.
-- Characterize a single servo. No servo test data, parameters or latency measurements exist in this seed.
+- Measure settled angle versus pulse width on pan. Servo fit parameters and latency have yet to be measured.
 - STM32 migration, two-axis controller, disturbance estimation and prediction are not implemented.
 
 ## Repository
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Continue with the first unloaded servo trial in the [bench procedure](docs/single-servo-characterization.md). Remove the loopback jumper before connecting PA6 to the servo signal input. After verifying the separate supply and fixture, record the first settled horn angle with a pointer and protractor. Check the IMU separately before using it for timing.
+Continue the first powered pan trial in the [bench procedure](docs/single-servo-characterization.md). Mark the settled pan pose as a local zero and record the fixture and supply conditions. Compare the angle at a nearby verified pulse width with this reference. Check the IMU separately before using it for timing.
