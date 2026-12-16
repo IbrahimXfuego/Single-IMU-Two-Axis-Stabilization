@@ -1,0 +1,10 @@
+.pio/
+.venv/
+.tools/
+.vscode/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+.env
+secrets.h

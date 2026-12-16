@@ -1,0 +1,82 @@
+{
+  "sensor_model": "MPU-6500",
+  "sample_count": 3005,
+  "duration_s": 30.00695100000023,
+  "observed_sample_rate_hz": 100.11013781440096,
+  "interval_us": {
+    "mean": 9988.998335552596,
+    "std": 409.3433510125793,
+    "variance": 167561.97901820773,
+    "peak_to_peak": 1119,
+    "min": 9177,
+    "median": 10196.0,
+    "max": 10296
+  },
+  "sequence_gaps": 0,
+  "irregular_intervals": 0,
+  "clipped_counts": {
+    "accel_x_counts": 0,
+    "accel_y_counts": 0,
+    "accel_z_counts": 0,
+    "gyro_x_counts": 0,
+    "gyro_y_counts": 0,
+    "gyro_z_counts": 0
+  },
+  "raw_gyro_deg_s": {
+    "x": {
+      "mean": 1.4709225082877138,
+      "std": 0.04323412574876539,
+      "variance": 0.0018691896292600582,
+      "peak_to_peak": 0.2977099236641221
+    },
+    "y": {
+      "mean": 1.1755064714026242,
+      "std": 0.04627297550867733,
+      "variance": 0.0021411882624266516,
+      "peak_to_peak": 0.3435114503816794
+    },
+    "z": {
+      "mean": -0.16956472037697984,
+      "std": 0.04582093985274412,
+      "variance": 0.0020995585289887947,
+      "peak_to_peak": 0.29770992366412213
+    }
+  },
+  "raw_specific_force_norm_m_s2": 11.219470194344561,
+  "temperature_c": {
+    "min": 32.37568514691347,
+    "max": 32.56138616826909
+  },
+  "corrected_gyro_deg_s": {
+    "x": {
+      "mean": -0.015250184494660325,
+      "std": 0.04323412574876539,
+      "variance": 0.0018691896292600582,
+      "peak_to_peak": 0.2977099236641221
+    },
+    "y": {
+      "mean": -0.03277416833571086,
+      "std": 0.04627297550867733,
+      "variance": 0.0021411882624266516,
+      "peak_to_peak": 0.3435114503816794
+    },
+    "z": {
+      "mean": -0.030605996603153444,
+      "std": 0.04582093985274412,
+      "variance": 0.0020995585289887947,
+      "peak_to_peak": 0.2977099236641222
+    }
+  },
+  "corrected_specific_force_norm_m_s2": 9.944158966033802,
+  "raw_end_angles_deg": {
+    "x": 44.1388003167939,
+    "y": 35.27342920992379,
+    "z": -5.088043316793904
+  },
+  "corrected_end_angles_deg": {
+    "x": -0.456710853064862,
+    "y": -0.9833887409532058,
+    "z": -0.91831570149015
+  },
+  "origin": "measured"
+}

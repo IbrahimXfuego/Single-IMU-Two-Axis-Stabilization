@@ -1,1 +1,20 @@
-# stabilization
+# Single-IMU Two-Axis Inertial Stabilization
+
+New, independent project seed. The previous Visual Tracking project is not part of this project. The only inherited material is the existing MPU-6500 calibration, its measurement evidence, associated ESP8266 acquisition firmware and Python tooling.
+
+**Current milestone: characterization of one positional servo, not implementation of the final control system.**
+
+Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md) before proceeding. The [calibration summary](docs/calibration/summary.md) explains the measured values. The [original experiment log](EXPERIMENT_LOG.md) records their provenance.
+
+Use the [single-servo bench procedure](docs/single-servo-characterization.md) for the remounted IMU check and actuator tests. Record new sessions in the [characterization log](docs/servo-experiment-log.md).
+
+## Existing ESP8266 calibration tooling
+
+- Python dependencies: `python -m pip install -r requirements.txt`.
+- Software-only tests: `python -m unittest discover -s tests -v`.
+- Existing PlatformIO environments: `i2c_scanner` and `imu_stream` (NodeMCU ESP8266, not STM32). These are preserved for calibration reproduction. No new servo firmware is supplied.
+- Historical wiring: `hardware/phase1_bom.md`. Historical sensor procedure: `docs/calibration/phase1.md`.
+- Canonical calibration constants: `data/processed/imu-full-20261215-234125.json`.
+- Raw captures (including excluded/unaccepted calibration attempts), fitted parameters, original diagnostic JSON and plots are preserved and deliberately not gitignored. Do not alter raw captures. Check the experiment log and fit report to distinguish accepted from rejected runs.
+
+The designated GitHub remote is [IbrahimXfuego/stabilization](https://github.com/IbrahimXfuego/stabilization). Check [PROJECT_STATUS.md](PROJECT_STATUS.md) for publication status. Exclude credentials, build outputs and local caches.

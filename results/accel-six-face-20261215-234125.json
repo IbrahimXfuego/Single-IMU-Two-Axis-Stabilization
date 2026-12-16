@@ -1,0 +1,46 @@
+{
+  "fit_faces": {
+    "X+": {
+      "file": "data/raw/six-face-20261215-234125/short-edge-a-adjusted-20261215-234915.csv",
+      "samples": 1203,
+      "raw_g": 1.0189712460754472,
+      "corrected_g": 1.0009656284939497
+    },
+    "X-": {
+      "file": "data/raw/six-face-20261215-234125/short-edge-b-20261215-235007.csv",
+      "samples": 1203,
+      "raw_g": 0.978032778112644,
+      "corrected_g": 1.0160067752526536
+    },
+    "Y+": {
+      "file": "data/raw/six-face-20261215-234125/long-edge-a-20261215-234429.csv",
+      "samples": 1203,
+      "raw_g": 1.005100596082184,
+      "corrected_g": 1.006404177987582
+    },
+    "Y-": {
+      "file": "data/raw/six-face-20261215-234125/long-edge-b-20261215-234636.csv",
+      "samples": 1203,
+      "raw_g": 1.0069209253239793,
+      "corrected_g": 1.0059147793171817
+    },
+    "Z+": {
+      "file": "data/raw/six-face-20261215-234125/z-plus-20261215-234136.csv",
+      "samples": 1503,
+      "raw_g": 1.1437562809097073,
+      "corrected_g": 1.0140854554847698
+    },
+    "Z-": {
+      "file": "data/raw/six-face-20261215-234125/z-minus-20261215-234249.csv",
+      "samples": 1203,
+      "raw_g": 0.8704974315761381,
+      "corrected_g": 1.0174675011660823
+    }
+  },
+  "tilted_check": {
+    "raw_g": 1.1154953660638052,
+    "corrected_g": 1.0119564237868497,
+    "samples": 1203,
+    "analysis": "results/accel-tilted-check-20261215-235156.json"
+  }
+}

@@ -1,0 +1,18 @@
+# Roadmap
+
+- [x] Recover existing calibration and measurement evidence from previous project.
+- [x] Verify the inherited files and replay the saved calibration from raw captures.
+- [x] Draft the [single-servo bench procedure](docs/single-servo-characterization.md).
+- [x] Obtain the model number of the first servo from the user (JX PDI-6225MG-300).
+- [ ] Verify sensor communication and calibration sanity after mounting.
+- [ ] Verify bench hardware and safe electrical and mechanical bounds.
+- [ ] Measure the settled angle versus pulse width on one servo.
+- [ ] Record and verify single-servo step response and timing.
+- [ ] Analyze the measurements and validate a candidate actuator model.
+- [ ] Migrate relevant acquisition firmware to STM32F103C6T6A.
+- [ ] Establish conventional single-axis stabilization baseline.
+- [ ] Characterize second servo and evaluate dual-axis integration.
+- [ ] Investigate model-based estimation and predictive compensation with explicit limitations.
+- [ ] Evaluate measured performance and finalize documentation.
+
+Keep every stage marked pending until independently verified. Treat the above as a preliminary roadmap rather than completed work.
