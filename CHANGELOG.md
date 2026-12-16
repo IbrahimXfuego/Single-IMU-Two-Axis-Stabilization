@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16 · Verified servo bench loopback
+
+- Moved the STM32 pulse output to PA6 and verified its loopback to PA0 on hardware using ST-Link, with the servo unplugged.
+
 ## 2026-12-16 · First STM32 servo bench build
 
 - Added a standalone PlatformIO project for the STM32F103C6 using ST-Link V2. It generates a fixed test pulse and exposes hardware loopback counts over SWD when PA8 is wired to PA0.

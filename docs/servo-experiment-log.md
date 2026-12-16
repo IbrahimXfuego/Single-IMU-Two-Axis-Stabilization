@@ -24,4 +24,9 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 
 - The user confirmed the JX servo was unplugged and connected the STM32 to the laptop through ST-Link V2. OpenOCD reported approximately 3.27 V at the target and detected the 32 KiB STM32 over SWD. USB access initially required a temporary per-device ACL.
 - Backed up the existing target flash locally and programmed and verified the signal-check image from commit `f55c27c`. TIM1's configured frame and high interval read back as 3,030 and 1,520 ticks. These are timer settings.
-- The two loopback values stayed zero both before and after reseating the jumper. With PA8 forced low and then high, the GPIO readback changed on PA8 but remained low on PA0. PA0 read high with its internal pull-up enabled. These observations localize the failure to the external path between the pins. Restored the original pulse and left the firmware running. Header identification and jumper continuity are pending. No powered servo test was performed.
+- The two loopback values stayed zero both before and after reseating the jumper. With PA8 forced low and then high, the GPIO readback changed on PA8 but remained low on PA0. PA0 read high with its internal pull-up enabled. The user identified that the jumper was on A6 and A0 during this attempt.
+
+## 2026-12-16 · Verified PA6-to-PA0 hardware loopback
+
+- Moved the PWM output to TIM3 channel 1 on PA6, retaining TIM2 capture on PA0. Built the revised firmware in PlatformIO debug mode and programmed and verified it through ST-Link V2 at 480 kHz SWD. The user left the servo unplugged.
+- The first two reads and three additional reads after reset all showed 1,519 high ticks and 3,029 frame ticks. The verification accepted deviations up to one tick from the configured 1,520 and 3,030 counts. Both timers use the same nominal clock, so this verifies the pulse reaching PA0 in timer counts. Absolute timing and the servo's angle remain unmeasured.

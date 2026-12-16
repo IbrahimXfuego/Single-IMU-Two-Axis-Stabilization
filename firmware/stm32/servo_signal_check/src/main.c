@@ -7,14 +7,14 @@ enum {
     pulse_us = 1520,
 };
 
-// Inspect these live over SWD with PA8 wired directly to PA0.
+// Inspect these live over SWD with PA6 wired directly to PA0.
 volatile uint32_t measured_frame_ticks;
 volatile uint32_t measured_high_ticks;
 
 int main(void) {
     // CMSIS startup keeps the reset clock settings: HSI and undivided APB buses.
-    RCC->APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_TIM1EN;
-    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
+    RCC->APB2ENR |= RCC_APB2ENR_IOPAEN;
+    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN | RCC_APB1ENR_TIM3EN;
     (void)RCC->APB2ENR;
     (void)RCC->APB1ENR;
 
@@ -33,18 +33,17 @@ int main(void) {
     TIM2->CR1 = TIM_CR1_CEN;
 
     // One timer count per nominal microsecond. PWM mode 1 drives high below CCR1.
-    TIM1->PSC = timer_clock_hz / counts_per_second - 1;
-    TIM1->ARR = frame_us - 1;
-    TIM1->CCR1 = pulse_us;
-    TIM1->CCMR1 = TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1M_2 | TIM_CCMR1_OC1PE;
-    TIM1->EGR = TIM_EGR_UG;
-    TIM1->CCER = TIM_CCER_CC1E;
-    TIM1->BDTR = TIM_BDTR_MOE;
+    TIM3->PSC = timer_clock_hz / counts_per_second - 1;
+    TIM3->ARR = frame_us - 1;
+    TIM3->CCR1 = pulse_us;
+    TIM3->CCMR1 = TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1M_2 | TIM_CCMR1_OC1PE;
+    TIM3->EGR = TIM_EGR_UG;
+    TIM3->CCER = TIM_CCER_CC1E;
 
-    // Route the initialized TIM1 channel to PA8 as a 2 MHz alternate-function output.
-    GPIOA->CRH = (GPIOA->CRH & ~(GPIO_CRH_MODE8 | GPIO_CRH_CNF8))
-        | GPIO_CRH_MODE8_1 | GPIO_CRH_CNF8_1;
-    TIM1->CR1 = TIM_CR1_CEN;
+    // Route the initialized TIM3 channel to PA6 as a 2 MHz alternate-function output.
+    GPIOA->CRL = (GPIOA->CRL & ~(GPIO_CRL_MODE6 | GPIO_CRL_CNF6))
+        | GPIO_CRL_MODE6_1 | GPIO_CRL_CNF6_1;
+    TIM3->CR1 = TIM_CR1_CEN;
 
     for (;;) {
         const uint32_t status = TIM2->SR;
