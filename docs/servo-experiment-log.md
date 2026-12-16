@@ -46,4 +46,4 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 ## 2026-12-16 · Pan sweep, first positive command
 
 - Changed the live PA6 command from 1,520 to 1,570 high ticks while holding the frame at 3,030 ticks. ST-Link readback confirmed the new compare value. The target stayed running without a reset or firmware upload.
-- The settled-angle photo is pending. The servo remains commanded at 1,570 high ticks for the photo.
+- The user reported no visible pan movement. Read-only SWD diagnostics confirmed that TIM3 was counting, the high interval was still configured at 1,570 ticks, and PA6 read both logic states across 40 asynchronous samples (24 high, 16 low). This checks the MCU pin. Pulse shape at the servo connector, common ground, and servo supply voltage under load remain unverified. No calibrated angle measurement was taken.
