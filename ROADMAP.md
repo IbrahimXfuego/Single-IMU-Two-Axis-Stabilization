@@ -5,6 +5,7 @@
 - [x] Draft the [single-servo bench procedure](docs/single-servo-characterization.md).
 - [x] Obtain the model number of the first servo from the user (JX PDI-6225MG-300).
 - [x] Build the standalone STM32 pulse and loopback check in PlatformIO.
+- [x] Connect over ST-Link and verify the programmed signal-check image.
 - [ ] Verify the STM32 pulse waveform with the servo disconnected.
 - [ ] Verify bench hardware and safe electrical and mechanical bounds.
 - [ ] Measure the settled angle versus pulse width on one servo.

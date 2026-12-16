@@ -9,7 +9,8 @@
 ## Session verification
 - On 2026-12-16, all 40 inherited files matched their SHA-256 manifest, all five synthetic Python tests passed, and the saved fit parameters were reproduced exactly from the recorded samples.
 - Reanalysis of the historical stationary and tilted captures is recorded in the [characterization log](docs/servo-experiment-log.md). A firmware rebuild and remounted hardware check are still pending.
-- The standalone STM32 signal-check project built in PlatformIO debug mode using `ststm32@20.1.0` and the `genericSTM32F103C6` board profile. The ELF exposes both loopback readings for SWD debugging. No upload or hardware capture was performed.
+- The standalone STM32 signal-check project built in PlatformIO debug mode using `ststm32@20.1.0` and the `genericSTM32F103C6` board profile. The ELF exposes both loopback readings for SWD debugging.
+- Programmed and verified the signal-check image over ST-Link. The hardware loopback reported zero captures before and after reseating the jumper. PA8 switched low and high while PA0 stayed low. PA0 responded to its internal pull-up. Verify the header pins and jumper continuity before a powered trial. See the [characterization log](docs/servo-experiment-log.md).
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).

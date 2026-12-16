@@ -19,3 +19,9 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 - The user selected VS Code with PlatformIO and ST-Link V2, confirmed the STM32F103C6T6A marking, and reported a 5 V, 1 A servo supply and no oscilloscope.
 - Built the disconnected-servo signal check in debug mode using PlatformIO Core 6.2.0, `ststm32@20.1.0`, and CMSIS. PlatformIO reported 424 bytes of flash usage and 36 bytes of static RAM usage. The ELF contains `measured_high_ticks` and `measured_frame_ticks`.
 - The firmware is configured for a nominal high interval of 1,520 ticks and a frame of 3,030 ticks. Both timers share the same nominal 8 MHz clock. The PA8-to-PA0 capture has yet to be measured on hardware. No upload or powered servo test was performed.
+
+## 2026-12-16 · First STM32 hardware loopback attempt
+
+- The user confirmed the JX servo was unplugged and connected the STM32 to the laptop through ST-Link V2. OpenOCD reported approximately 3.27 V at the target and detected the 32 KiB STM32 over SWD. USB access initially required a temporary per-device ACL.
+- Backed up the existing target flash locally and programmed and verified the signal-check image from commit `f55c27c`. TIM1's configured frame and high interval read back as 3,030 and 1,520 ticks. These are timer settings.
+- The two loopback values stayed zero both before and after reseating the jumper. With PA8 forced low and then high, the GPIO readback changed on PA8 but remained low on PA0. PA0 read high with its internal pull-up enabled. These observations localize the failure to the external path between the pins. Restored the original pulse and left the firmware running. Header identification and jumper continuity are pending. No powered servo test was performed.
