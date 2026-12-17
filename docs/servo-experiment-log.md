@@ -72,3 +72,8 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 
 - Paired differences use each stable window's median pointer direction. The mean difference was approximately 2.3° per 50 ticks, giving a local magnitude of about 0.046° per tick with the tilt assembly removed. The three return positions differed by about 0.5° in the image-based measurements. This spread includes measurement noise and camera movement.
 - Return motion times use the first sustained crossings of 20% and 80% of travel in a five-frame median-filtered trace. These are coarse visible movement estimates. Some transitions span only a few frames, and a precise settling time or command-to-motion delay was not measured. There was no command-synchronized marker in the footage.
+
+## 2026-12-17 · PC13 marker preflight
+
+- Built both PlatformIO environments and flashed and verified `pan_delay` with the servo supply off. An SWD command changes the PA6 pulse width at a timer rollover. The firmware then updates the onboard PC13 LED so the video can show the first changed pulse and the pointer motion on a common timebase.
+- Applied and verified 1,470 and 1,520 high ticks with 3,030 ticks per frame. PC13 read low at 1,470 and high at 1,520. TIM3 read 3 ticks immediately after the marker write in both directions. Returned the firmware to the 1,520-tick baseline for the powered recording.

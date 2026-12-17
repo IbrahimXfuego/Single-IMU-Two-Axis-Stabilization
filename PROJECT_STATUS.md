@@ -16,6 +16,7 @@
 - The first command change to 1,570 high ticks produced no visible pan motion according to the user. TIM3 was running and PA6 toggled on MCU pin readback. Servo voltage under load remains unmeasured.
 - The user confirmed slight movement at 1,470 high ticks and a return at the verified 1,520-tick command. Registered photos show about 4° of image-plane rotation between the two poses. Physical shaft angle remains uncalibrated because the images were oblique. See the [characterization log](docs/servo-experiment-log.md).
 - On 2026-12-17, three standalone pan round trips between 1,520 and 1,470 high ticks produced paired differences of approximately 2.3°, 2.7° and 1.9°. The local mean was about 2.3° per 50 ticks and the observed return-position spread was about 0.5°, including camera measurement uncertainty.
+- Built and flashed the `pan_delay` environment. With the servo supply off, ST-Link verified the two command values and PC13 marker states. The marker readback was 3 timer ticks after the first new pulse started for both directions.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
@@ -28,4 +29,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Use a synchronized command marker in a later loaded pan run to measure command-to-motion delay and settling. Keep the standalone 2.3° local result and the earlier roughly 4° photographic observation with the tilt attached as separate load conditions. See the [bench procedure](docs/single-servo-characterization.md).
+Record the PC13 marker and pointer together during the standalone pan timing sweep, then measure command-to-motion delay by direction. Keep the standalone 2.3° local result and the earlier roughly 4° photographic observation with the tilt attached as separate load conditions. See the [bench procedure](docs/single-servo-characterization.md).

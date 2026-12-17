@@ -1,11 +1,4 @@
-#include <stm32f1xx.h>
-
-enum {
-    timer_clock_hz = 8000000,
-    counts_per_second = 1000000,
-    frame_us = 3030,
-    pulse_us = 1520,
-};
+#include "pan_pwm.h"
 
 // Inspect these live over SWD with PA6 wired directly to PA0.
 volatile uint32_t measured_frame_ticks;
@@ -14,7 +7,7 @@ volatile uint32_t measured_high_ticks;
 int main(void) {
     // CMSIS startup keeps the reset clock settings: HSI and undivided APB buses.
     RCC->APB2ENR |= RCC_APB2ENR_IOPAEN;
-    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN | RCC_APB1ENR_TIM3EN;
+    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
     (void)RCC->APB2ENR;
     (void)RCC->APB1ENR;
 
@@ -32,18 +25,7 @@ int main(void) {
     TIM2->EGR = TIM_EGR_UG;
     TIM2->CR1 = TIM_CR1_CEN;
 
-    // One timer count per nominal microsecond. PWM mode 1 drives high below CCR1.
-    TIM3->PSC = timer_clock_hz / counts_per_second - 1;
-    TIM3->ARR = frame_us - 1;
-    TIM3->CCR1 = pulse_us;
-    TIM3->CCMR1 = TIM_CCMR1_OC1M_1 | TIM_CCMR1_OC1M_2 | TIM_CCMR1_OC1PE;
-    TIM3->EGR = TIM_EGR_UG;
-    TIM3->CCER = TIM_CCER_CC1E;
-
-    // Route the initialized TIM3 channel to PA6 as a 2 MHz alternate-function output.
-    GPIOA->CRL = (GPIOA->CRL & ~(GPIO_CRL_MODE6 | GPIO_CRL_CNF6))
-        | GPIO_CRL_MODE6_1 | GPIO_CRL_CNF6_1;
-    TIM3->CR1 = TIM_CR1_CEN;
+    start_pan_pwm();
 
     for (;;) {
         const uint32_t status = TIM2->SR;
