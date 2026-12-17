@@ -98,3 +98,9 @@ Analyzed the private 23.6 s recording using decoded frame timestamps. The blue L
 
 - Detected movement followed the marker by two or three frames. The median was about 0.10 s. Typical frame spacing was 34 ms. Exposure, rolling shutter, the 1° threshold and pointer tracking limit interpretation of faster motion. The marker starts at the leading edge of the first changed PWM pulse, about 1.5 nominal milliseconds before that pulse ends.
 - Five of the six visible responses settled in roughly 0.17–0.24 s at the stated band. The first took about 0.60 s. These are standalone pan results at the tested commands and fixture. A loaded timing run is a separate condition.
+
+## 2026-12-17 · PC13-marked standalone tilt sweep
+
+- The user confirmed the tilt servo is also a JX PDI-6225MG-300 and connected it to the same PA6 signal and separate servo supply with the pan unit unplugged. Verified 1,520 high ticks in a 3,030-tick frame and PC13 off before servo power was applied.
+- With the user recording, ran three round trips between 1,520 and 1,470 high ticks, with a 3 s lead-in and about 2.2 s per endpoint. ST-Link confirmed all six commanded widths and PC13 states. Marker counter values were 4, 4, 4, 3, 4 and 3 ticks after rollover. The final command was 1,520.
+- Video angle and timing measurements are pending.

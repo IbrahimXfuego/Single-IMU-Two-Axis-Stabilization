@@ -18,6 +18,7 @@
 - On 2026-12-17, three standalone pan round trips between 1,520 and 1,470 high ticks produced paired differences of approximately 2.3°, 2.7° and 1.9°. The local mean was about 2.3° per 50 ticks and the observed return-position spread was about 0.5°, including camera measurement uncertainty.
 - Built and flashed the `pan_delay` environment. With the servo supply off, ST-Link verified the two command values and PC13 marker states. The marker readback was 3 timer ticks after the first new pulse started for both directions.
 - Analyzed the six-step PC13-marked sweep. The standalone pan reached the 1° motion threshold about 67–101 ms after the first changed pulse, with a median of about 100 ms and typical 34 ms frame spacing. Five steps settled in about 0.17–0.24 s within ±1°. The first took about 0.60 s. This completes the local standalone pan bench characterization.
+- Ran the same PC13-marked sweep on the standalone JX PDI-6225MG-300 tilt servo. The firmware verified all six PWM and marker states. Angle and timing analysis awaits the recording.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
@@ -30,4 +31,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Run the standalone tilt sweep using the same PA6 output, PC13 marker and protractor fixture. The STM32 starting pulse was verified at 1,520 high ticks with the marker off. Confirm the tilt model and wiring before energizing it. Validate both axes with the intended load before choosing loaded control parameters. See the [bench procedure](docs/single-servo-characterization.md).
+Analyze the standalone tilt recording for settled angle, return consistency and marker-to-motion delay. Validate both axes with the intended load before choosing loaded control parameters. See the [bench procedure](docs/single-servo-characterization.md).
