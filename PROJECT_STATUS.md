@@ -17,17 +17,17 @@
 - The user confirmed slight movement at 1,470 high ticks and a return at the verified 1,520-tick command. Registered photos show about 4° of image-plane rotation between the two poses. Physical shaft angle remains uncalibrated because the images were oblique. See the [characterization log](docs/servo-experiment-log.md).
 - On 2026-12-17, three standalone pan round trips between 1,520 and 1,470 high ticks produced paired differences of approximately 2.3°, 2.7° and 1.9°. The local mean was about 2.3° per 50 ticks and the observed return-position spread was about 0.5°, including camera measurement uncertainty.
 - Built and flashed the `pan_delay` environment. With the servo supply off, ST-Link verified the two command values and PC13 marker states. The marker readback was 3 timer ticks after the first new pulse started for both directions.
-- Ran the powered six-step PC13-marked sweep while the user recorded. Both command and marker states matched every step. Video analysis is pending.
+- Analyzed the six-step PC13-marked sweep. The standalone pan reached the 1° motion threshold about 67–101 ms after the first changed pulse, with a median of about 100 ms and typical 34 ms frame spacing. Five steps settled in about 0.17–0.24 s within ±1°. The first took about 0.60 s. This completes the local standalone pan bench characterization.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
 - Verify the servo connector, bench supply and fixture before the first powered trial. The user has a 5 V, 1 A servo supply and no oscilloscope. With the STM32 powered through this ST-Link, OpenOCD reported approximately 3.27 V at the target. The servo supply's behavior on this fixture remains unmeasured.
 - Remounted IMU sanity check before later IMU-based motion and timing measurements.
-- Validate the local pan slope with the intended load and measure command-to-motion delay.
+- Validate the local pan slope and command-to-motion delay with the intended load.
 - STM32 migration, two-axis controller, disturbance estimation and prediction are not implemented.
 
 ## Repository
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Analyze the recorded PC13 marker and pointer to measure command-to-motion delay by direction. Keep the standalone 2.3° local result and the earlier roughly 4° photographic observation with the tilt attached as separate load conditions. See the [bench procedure](docs/single-servo-characterization.md).
+Use the standalone pan measurements as the initial bench baseline. Validate them after refitting the tilt assembly before choosing loaded control parameters. Keep the earlier roughly 4° photographic observation with the tilt attached separate from the standalone measurements. See the [bench procedure](docs/single-servo-characterization.md).

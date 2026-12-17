@@ -11,7 +11,8 @@
 - [x] Observe pan motion at the first powered command with tilt electrically disconnected.
 - [x] Measure the local settled-angle change and return consistency on standalone pan.
 - [ ] Verify sensor communication and calibration sanity after mounting, before using the IMU for motion measurements.
-- [ ] Record and verify single-servo step response and timing.
+- [x] Record local standalone pan step response and marker-to-motion timing.
+- [ ] Validate pan response with the intended assembly load.
 - [ ] Analyze the measurements and validate a candidate actuator model.
 - [ ] Migrate relevant acquisition firmware to STM32F103C6T6A.
 - [ ] Establish conventional single-axis stabilization baseline.

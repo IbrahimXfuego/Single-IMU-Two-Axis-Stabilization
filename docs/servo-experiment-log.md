@@ -81,4 +81,20 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 ## 2026-12-17 · PC13-marked pan sweep
 
 - After the user started recording, applied three round trips on the standalone pan fixture with a 3 s lead-in and about 2.2 s per endpoint. PA6 command readback was 1,470, 1,520, 1,470, 1,520, 1,470 and 1,520 high ticks in a 3,030-tick frame.
-- Verified the PC13 output state on each command. Marker counter readings were 4, 4, 4, 3, 4 and 3 nominal microsecond ticks after timer rollover. The final command was 1,520. Video analysis is pending.
+- Verified the PC13 output state on each command. Marker counter readings were 4, 4, 4, 3, 4 and 3 nominal microsecond ticks after timer rollover. The final command was 1,520.
+
+### Video timing results
+
+Analyzed the private 23.6 s recording using decoded frame timestamps. The blue LED and pointer appear in the same image. For the LED timestamp, used the first visible change, including partially lit or dimmed transition frames. Registered the fixed protractor and housing landmarks before fitting the pointer line. Motion onset was the first frame at least 1° from the pre-step median in the direction of travel, with at least two frames meeting the threshold in the next three-frame window including that frame. Settling was the first frame within ±1° of the endpoint median for at least 0.30 s, using a three-frame median-filtered trace.
+
+| Step | High ticks | LED change (video s) | Detected motion (video s) | Marker-to-motion (ms) | Marker-to-settle (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,470 | 4.161 | 4.261 | 100 | 0.60 |
+| 2 | 1,520 | 6.375 | 6.476 | 101 | 0.23 |
+| 3 | 1,470 | 8.590 | 8.691 | 100 | 0.20 |
+| 4 | 1,520 | 10.804 | 10.905 | 101 | 0.23 |
+| 5 | 1,470 | 12.986 | 13.086 | 100 | 0.17 |
+| 6 | 1,520 | 15.200 | 15.267 | 67 | 0.23 |
+
+- Detected movement followed the marker by two or three frames. The median was about 0.10 s. Typical frame spacing was 34 ms. Exposure, rolling shutter, the 1° threshold and pointer tracking limit interpretation of faster motion. The marker starts at the leading edge of the first changed PWM pulse, about 1.5 nominal milliseconds before that pulse ends.
+- Five of the six visible responses settled in roughly 0.17–0.24 s at the stated band. The first took about 0.60 s. These are standalone pan results at the tested commands and fixture. A loaded timing run is a separate condition.
