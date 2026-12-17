@@ -57,3 +57,9 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 - The user confirmed motion on the return from 1,470 to 1,520 high ticks and supplied a photo at each command. Registered the photos using 296 tabletop feature matches with 1.32 px RMS residual in the 452 × 800 px images.
 - Compared two long edges of the red label on the moving servo housing after registration. The apparent changes were 4.16° and 3.73° counterclockwise in the registered 1,520-tick image. This gives approximately 4° of image-plane rotation. Local tabletop registration subsets yielded changes of the same sign and similar magnitude.
 - The camera viewed the assembly obliquely, and the label was elevated above the tabletop registration plane. Foreshortening and parallax leave the true rotation about the shaft uncalibrated. Retain the result as photographic evidence of motion. A physical angle reference is needed before fitting an angle-versus-pulse slope.
+
+## 2026-12-17 · Standalone pan sweep with protractor
+
+- The user removed the tilt assembly and fitted a pointer and protractor to the pan fixture. The initial photo documents the new load condition. It is separate from the previous trial with the tilt assembly attached.
+- Verified PA6 at 1,520 high ticks per 3,030-tick frame before the user powered the servo. The user observed a move on power-up. With the user recording, applied three round trips to 1,470 high ticks and back to 1,520. The first step followed a 3 s wait and the command was held about 2.2 s at each endpoint. ST-Link readback matched all six commands. The final command was 1,520.
+- Video measurements of the shaft angle, repeatability and motion duration are pending. The hardware run had no marker synchronized to the PWM change, so it does not establish command-to-motion latency.

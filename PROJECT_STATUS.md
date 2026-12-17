@@ -15,6 +15,7 @@
 - The supplied fixture photos document the initial position. Readback from the running PA6 timer confirmed a 1,520-tick high interval and a 3,030-tick frame. The initial position is the local angular zero.
 - The first command change to 1,570 high ticks produced no visible pan motion according to the user. TIM3 was running and PA6 toggled on MCU pin readback. Servo voltage under load remains unmeasured.
 - The user confirmed slight movement at 1,470 high ticks and a return at the verified 1,520-tick command. Registered photos show about 4° of image-plane rotation between the two poses. Physical shaft angle remains uncalibrated because the images were oblique. See the [characterization log](docs/servo-experiment-log.md).
+- On 2026-12-17, the user removed the tilt assembly and fitted a pointer and protractor. Three commanded round trips between 1,520 and 1,470 high ticks completed with matching register readback. Video measurements are pending.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
@@ -27,4 +28,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Use the roughly 4° photographic change as a provisional estimate for framing the next trial. Record three round trips between 1,520 and 1,470 high ticks with a pointer and fixed angle scale visible. Read settled position and repeatability, then measure motion duration and settling. Use a synchronized command marker to measure command-to-motion delay. See the [bench procedure](docs/single-servo-characterization.md).
+Analyze the standalone pan video for settled angles, repeatability and motion duration. Keep the earlier roughly 4° photographic change as a separate observation for the tilt-attached setup. Use a synchronized command marker in a later run to measure command-to-motion delay. See the [bench procedure](docs/single-servo-characterization.md).
