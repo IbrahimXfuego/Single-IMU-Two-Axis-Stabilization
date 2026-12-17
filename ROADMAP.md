@@ -9,7 +9,7 @@
 - [x] Verify STM32 pulse width and period in timer counts with PA6-to-PA0 loopback and the servo disconnected.
 - [ ] Verify bench hardware and safe electrical and mechanical bounds.
 - [x] Observe pan motion at the first powered command with tilt electrically disconnected.
-- [ ] Measure the settled angle versus pulse width on one servo.
+- [x] Measure the local settled-angle change and return consistency on standalone pan.
 - [ ] Verify sensor communication and calibration sanity after mounting, before using the IMU for motion measurements.
 - [ ] Record and verify single-servo step response and timing.
 - [ ] Analyze the measurements and validate a candidate actuator model.

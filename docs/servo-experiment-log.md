@@ -62,4 +62,13 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 
 - The user removed the tilt assembly and fitted a pointer and protractor to the pan fixture. The initial photo documents the new load condition. It is separate from the previous trial with the tilt assembly attached.
 - Verified PA6 at 1,520 high ticks per 3,030-tick frame before the user powered the servo. The user observed a move on power-up. With the user recording, applied three round trips to 1,470 high ticks and back to 1,520. The first step followed a 3 s wait and the command was held about 2.2 s at each endpoint. ST-Link readback matched all six commands. The final command was 1,520.
-- Video measurements of the shaft angle, repeatability and motion duration are pending. The hardware run had no marker synchronized to the PWM change, so it does not establish command-to-motion latency.
+- Analyzed the private 23.6 s video using decoded frame timestamps (typically 34 ms apart, with gaps up to 101 ms). Registered the fixed protractor and housing landmarks across frames and fitted the wooden pointer direction. The near-overhead view supports approximate relative angles. The camera moved slightly, so small differences between repeated readings include tracking uncertainty.
+
+| Round trip | Stable 1,470-tick video window (s) | Stable return at 1,520 ticks (s) | Paired angle difference (°) | Return 20–80% motion time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 3.40–4.50 | 5.40–6.80 | 2.3 | ~0.07 |
+| 2 | 8.05–8.95 | 9.60–10.90 | 2.7 | ~0.20 |
+| 3 | 12.05–13.38 | 14.30–17.90 | 1.9 | ~0.07 |
+
+- Paired differences use each stable window's median pointer direction. The mean difference was approximately 2.3° per 50 ticks, giving a local magnitude of about 0.046° per tick with the tilt assembly removed. The three return positions differed by about 0.5° in the image-based measurements. This spread includes measurement noise and camera movement.
+- Return motion times use the first sustained crossings of 20% and 80% of travel in a five-frame median-filtered trace. These are coarse visible movement estimates. Some transitions span only a few frames, and a precise settling time or command-to-motion delay was not measured. There was no command-synchronized marker in the footage.
