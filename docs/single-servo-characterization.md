@@ -67,6 +67,10 @@ The two catalog speed figures correspond to average rates of approximately 240 Â
 
 The inherited ESP8266 stream observes data-ready at roughly 10 ms sample intervals. The timestamp represents a poll event, and the sensor filter and onset rule can delay detection. USB receipt times include transport and buffering. Record the measurement resolution and uncertainty with the delay. Use a verified faster or independently timed motion measurement if those limits obscure the delay of interest.
 
+## Reuse the fixture for standalone tilt
+
+Reuse the `pan_delay` firmware, pointer fixture and PC13 marker for a standalone tilt servo of the same model. With the 5 V servo supply off, unplug pan and connect only tilt to PA6, the separate servo supply and the shared ground. Center the protractor on the tilt shaft. After confirming clearance, verify the 1,520-tick command before applying servo power and record the three marked round trips in one clip. Record the shaft orientation and load to distinguish this bench condition from the installed tilt axis carrying the payload.
+
 ## Run records
 
 Keep per-run observations in [the characterization log](servo-experiment-log.md). Record the run ID, hardware and firmware, calibration file, fixture and axis, angle reference and resolution, supply and load, commanded and observed pulses where available, timing method, and measurement limitations. Store new raw captures under `data/raw/` and analysis under `results/`. Keep the raw capture for any interrupted or rejected run and explain its disposition.

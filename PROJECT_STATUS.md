@@ -30,4 +30,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Use the standalone pan measurements as the initial bench baseline. Validate them after refitting the tilt assembly before choosing loaded control parameters. Keep the earlier roughly 4° photographic observation with the tilt attached separate from the standalone measurements. See the [bench procedure](docs/single-servo-characterization.md).
+Run the standalone tilt sweep using the same PA6 output, PC13 marker and protractor fixture. The STM32 starting pulse was verified at 1,520 high ticks with the marker off. Confirm the tilt model and wiring before energizing it. Validate both axes with the intended load before choosing loaded control parameters. See the [bench procedure](docs/single-servo-characterization.md).
