@@ -77,3 +77,8 @@ See the [original experiment log](../EXPERIMENT_LOG.md) for the conditions of th
 
 - Built both PlatformIO environments and flashed and verified `pan_delay` with the servo supply off. An SWD command changes the PA6 pulse width at a timer rollover. The firmware then updates the onboard PC13 LED so the video can show the first changed pulse and the pointer motion on a common timebase.
 - Applied and verified 1,470 and 1,520 high ticks with 3,030 ticks per frame. PC13 read low at 1,470 and high at 1,520. TIM3 read 3 ticks immediately after the marker write in both directions. Returned the firmware to the 1,520-tick baseline for the powered recording.
+
+## 2026-12-17 · PC13-marked pan sweep
+
+- After the user started recording, applied three round trips on the standalone pan fixture with a 3 s lead-in and about 2.2 s per endpoint. PA6 command readback was 1,470, 1,520, 1,470, 1,520, 1,470 and 1,520 high ticks in a 3,030-tick frame.
+- Verified the PC13 output state on each command. Marker counter readings were 4, 4, 4, 3, 4 and 3 nominal microsecond ticks after timer rollover. The final command was 1,520. Video analysis is pending.
