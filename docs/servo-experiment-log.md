@@ -103,4 +103,17 @@ Analyzed the private 23.6 s recording using decoded frame timestamps. The blue L
 
 - The user confirmed the tilt servo is also a JX PDI-6225MG-300 and connected it to the same PA6 signal and separate servo supply with the pan unit unplugged. Verified 1,520 high ticks in a 3,030-tick frame and PC13 off before servo power was applied.
 - With the user recording, ran three round trips between 1,520 and 1,470 high ticks, with a 3 s lead-in and about 2.2 s per endpoint. ST-Link confirmed all six commanded widths and PC13 states. Marker counter values were 4, 4, 4, 3, 4 and 3 ticks after rollover. The final command was 1,520.
-- Video angle and timing measurements are pending.
+
+### Video angle and timing results
+
+Analyzed the private 21.7 s clip using 648 decoded video frames with typical spacing of about 33 ms. Registered protractor and stationary servo-body features, fitted the pointer direction, and detected blue LED transitions. Used the same motion and settling criteria as the pan timing run. The angle difference for each round trip is the difference between median pointer directions at the settled 1,470-tick position and its following 1,520-tick return.
+
+| Round trip | Paired angle difference (°) | Delay to 1,470 (ms) | Delay to 1,520 (ms) | Settle at 1,470 (s) | Settle at 1,520 (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 5.2 | 100 | 33 | 0.37 | 0.20 |
+| 2 | 5.1 | 67 | 67 | 0.30 | 0.17 |
+| 3 | 5.1 | 68 | 67 | 0.34 | 0.20 |
+
+- Mean settled difference was about 5.1° for 50 ticks, giving a local gain magnitude of about 0.10° per tick. The three settled return angles spanned about 0.3° in the video measurements, including tracking and camera error.
+- LED transitions occurred at approximately 4.026, 6.241, 8.455, 10.670, 12.851 and 15.066 s. Detected motion followed one to three frames later. The median was about 67 ms, with resolution limited by video frame spacing and rolling shutter. Onset is the same sustained 1° criterion used for pan. The settling band was ±1° for at least 0.30 s.
+- These standalone results apply with a pointer instead of the installed tilt payload. The video file remains outside the repository.

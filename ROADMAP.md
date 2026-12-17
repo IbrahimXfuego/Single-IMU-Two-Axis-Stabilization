@@ -16,7 +16,8 @@
 - [ ] Analyze the measurements and validate a candidate actuator model.
 - [ ] Migrate relevant acquisition firmware to STM32F103C6T6A.
 - [ ] Establish conventional single-axis stabilization baseline.
-- [ ] Characterize second servo and evaluate dual-axis integration.
+- [x] Measure the local standalone tilt response and marker-to-motion timing.
+- [ ] Validate loaded tilt response and evaluate dual-axis integration.
 - [ ] Investigate model-based estimation and predictive compensation with explicit limitations.
 - [ ] Evaluate measured performance and finalize documentation.
 
