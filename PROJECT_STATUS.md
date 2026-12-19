@@ -1,4 +1,4 @@
-# Project status — 2026-12-16
+# Project status — 2026-12-19
 
 ## Inherited, evidenced
 - MPU-6500 sensor identity 0x70, I2C 0x68. Original firmware and logs preserved.
@@ -22,7 +22,7 @@
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
-- Verify the servo connector, bench supply and fixture before the first powered trial. The user has a 5 V, 1 A servo supply and no oscilloscope. With the STM32 powered through this ST-Link, OpenOCD reported approximately 3.27 V at the target. The servo supply's behavior on this fixture remains unmeasured.
+- Verify servo supply behavior and fixture clearance with the intended load. The user has a 5 V, 1 A servo supply and no oscilloscope. OpenOCD reported approximately 3.27 V at the STM32 target powered through ST-Link. Servo supply voltage during loaded motion remains unmeasured.
 - Remounted IMU sanity check before later IMU-based motion and timing measurements.
 - Validate the local pan slope and command-to-motion delay with the intended load.
 - STM32 migration, two-axis controller, disturbance estimation and prediction are not implemented.
@@ -31,4 +31,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Use the distinct pan and tilt bench measurements as local starting values. Validate both axes with the intended load before choosing loaded control parameters. Continue the remounted-IMU check before using it for motion feedback. See the [bench procedure](docs/single-servo-characterization.md).
+Follow the [December 20 demo plan](ROADMAP.md#december-20-demo-plan-ist). Start with the remounted MPU-6500 and STM32 acquisition, then run the loaded tilt check and a one-axis feedback comparison. Keep the standalone servo measurements as initial bench evidence.

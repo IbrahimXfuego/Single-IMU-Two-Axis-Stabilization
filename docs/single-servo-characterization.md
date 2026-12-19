@@ -71,6 +71,12 @@ The inherited ESP8266 stream observes data-ready at roughly 10 ms sample interva
 
 Reuse the `pan_delay` firmware, pointer fixture and PC13 marker for a standalone tilt servo of the same model. With the 5 V servo supply off, unplug pan and connect only tilt to PA6, the separate servo supply and the shared ground. Center the protractor on the tilt shaft. After confirming clearance, verify the 1,520-tick command before applying servo power and record the three marked round trips in one clip. Record the shaft orientation and load to distinguish this bench condition from the installed tilt axis carrying the payload.
 
+## Deadline demo comparison
+
+For the first loaded feedback test, mount the MPU-6500 on the payload and keep pan fixed. Capture a small tilt step within the verified mechanical and electrical limits before closing the loop. For the feedback comparison, mark the base's start and end positions. Use those marks and a similar hand motion for three paired trials at fixed PWM and with feedback. Keep the payload, target angle and capture window consistent.
+
+Log timestamps, estimated payload pitch, requested pulse width and the operating mode. Compare peak error and RMS error over each matched window. Note visible oscillation, saturation, missing samples or resets. Report the observed repeatability of the hand disturbance with the results. The setup measures payload error using one IMU. It does not independently measure the base angle unless an external bench reference is recorded.
+
 ## Run records
 
 Keep per-run observations in [the characterization log](servo-experiment-log.md). Record the run ID, hardware and firmware, calibration file, fixture and axis, angle reference and resolution, supply and load, commanded and observed pulses where available, timing method, and measurement limitations. Store new raw captures under `data/raw/` and analysis under `results/`. Keep the raw capture for any interrupted or rejected run and explain its disposition.
