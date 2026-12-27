@@ -24,8 +24,10 @@
 - The user confirmed a rightward lean facing the tilt horn screw. The gyro measured +17.1° and the accelerometer direction changed by 17.4°. The [manual axis estimate](results/imu-tilt-horn-manual-20261227-205426-axis.json) is (−0.934, +0.358, −0.016) in sensor XYZ for right-positive motion. This describes the hand movement only. The powered step below supersedes it for joint selection.
 
 - Flashed the [tilt bench image](firmware/stm32/imu_diagnostic/README.md#pa7-tilt-bench) over CP2102 and verified flash and unloaded PA7 logic. One loaded 1,520 → 1,500 tick step measured +1.66° about **sensor Z**, with 67 ms sustained rate onset and 295 ms settling within ±0.25°. [Trace and timing](results/tilt-pa7-step-20261227-211432-response.json).
-- PA7 returned to zero ticks. The IMU then registered a further 8.7° rotation. The operator saw only the small step. The source remains unresolved. Leave the servo supply off until the fixture, wiring and behavior on signal loss have been checked.
-- With the motor supply off, [a repeat hand turn facing the IMU](results/imu-tilt-horn-manual-20261227-212114-axis.json) gave −18.8° Z out and +18.7° Z back. Its axis was within 5.5° of the powered step axis, with opposite sign. No stationary hold at reversal. The repeat supports using sensor Z and leaves the post-cutoff rotation unresolved.
+- PA7 returned to zero ticks. The IMU then registered a further 8.7° rotation. The operator saw only the small step. This first run used the version 1 forced cutoff. See the repeat below.
+- With the motor supply off, [a repeat hand turn facing the IMU](results/imu-tilt-horn-manual-20261227-212114-axis.json) gave −18.8° Z out and +18.7° Z back. Its axis was within 5.5° of the powered step axis, with opposite sign. No stationary hold at reversal. The repeat supports using sensor Z.
+- Fixed a PA7 shutdown defect that could truncate the last pulse. Version 2 was flashed over CP2102 and verified with a disconnected check and one loaded repeat. At 300–420 ms after cutoff, Z changed by −0.02° versus +8.69° previously. The user reported slight movement on power-up only. The original cause is plausible but unproven. [Matched traces](results/tilt-pa7-cutoff-comparison-20261227.png) and [repeat results](results/tilt-pa7-step-20261227-212725-response.json).
+- The operator confirmed power off. The final readback showed PA7 low and zero ticks. The latest loaded step gave +1.47° Z for −20 ticks and settled in 279 ms within ±0.25° for 300 ms.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
@@ -37,4 +39,4 @@
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-With power off, inspect the IMU attachment, cable tension, base fixation and clearance through startup and loss of hold. Mark the horn against the casing and the base against the table. Recheck the axis and shutdown behavior with independent visual references and mechanical support before more powered trials. See the [roadmap](ROADMAP.md#december-27-restart).
+Keep the reference marks and cable slack. Prepare a supervised, bounded return step and check the loaded response in both directions before feedback. Retain the version 2 frame-boundary stop, verify the supply under load and monitor every cutoff. See the [roadmap](ROADMAP.md#december-27-restart).

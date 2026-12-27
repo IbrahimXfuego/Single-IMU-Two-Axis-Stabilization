@@ -4,7 +4,7 @@
 
 1. Completed the stationary check and [manual rightward tilt](docs/servo-experiment-log.md#2026-12-27--manual-rightward-tilt-and-return) on the current mount. Repeat both if the IMU moves relative to the horn.
 2. Completed a disconnected PA7 check and one pan-fixed loaded tilt step. The loaded step was predominantly **sensor Z**, unlike the earlier hand tilt. A 20-tick decrease gave +1.66° Z in this trial. An unpowered repeat facing the IMU like a clock face also isolated Z, with about −18.8° outbound and +18.7° back.
-3. Resolve the additional 8.7° IMU rotation after pulse cutoff. With power removed, check the base, horn and board against separate marks, allow cable slack and support the mechanism for loss of holding torque. Verify startup clearance, the stop procedure and the supply before repeating.
+3. Fixed pulse truncation on shutdown. [The marked version 2 repeat](results/tilt-pa7-cutoff-comparison-20261227.json) showed no comparable jump. Check for recurrence on each trial, retain support in case of torque loss and verify the supply under load.
 4. Confirm the loaded direction and gain on repeated small steps in both directions. Only then start limited tilt feedback.
 
 ## December 20 demo plan (historical, IST)
@@ -37,7 +37,8 @@ If STM32 acquisition blocks progress tonight, use the known ESP8266 streamer to 
 - [x] Verify stationary signal quality and gyro bias on the current horn mount.
 - [x] Measure the signed direction of a manual tilt on the current horn mount.
 - [x] Log one loaded step, identify its dominant sensor axis and measure timing on the STM32 clock.
-- [ ] Explain post-cutoff rotation and confirm loaded joint alignment and direction on repeat trials.
+- [x] Correct the mid-pulse stop and verify frame timing with a disconnected check and a loaded repeat.
+- [ ] Check for recurrence and verify direction, delay and local gain on repeated loaded steps both ways.
 - [x] Record local standalone pan step response and marker-to-motion timing.
 - [ ] Validate pan response with the intended assembly load.
 - [ ] Analyze the measurements and validate a candidate actuator model.

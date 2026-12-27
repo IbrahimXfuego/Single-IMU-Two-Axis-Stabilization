@@ -2,7 +2,7 @@
 
 New, independent project seed. The previous Visual Tracking project is not part of this project. The only inherited material is the existing MPU-6500 calibration, its measurement evidence, associated ESP8266 acquisition firmware and Python tooling.
 
-**Current milestone: resolve the IMU rotation observed after PA7 cutoff during the first loaded tilt step.**
+**Current milestone: confirm loaded tilt response in both directions after the [PA7 cutoff fix](results/tilt-pa7-cutoff-comparison-20261227.png).**
 
 Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md) before proceeding. The [calibration summary](docs/calibration/summary.md) explains the measured values. The [original experiment log](EXPERIMENT_LOG.md) records their provenance.
 

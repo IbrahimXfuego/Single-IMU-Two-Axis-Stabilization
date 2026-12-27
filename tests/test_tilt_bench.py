@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from src.calibration.imu_data import Calibration
-from src.calibration.tilt_bench import run
+from src.calibration.tilt_bench import check_cutoff, run
 
 
 class FakePort:
@@ -39,6 +39,33 @@ class TestBench(unittest.TestCase):
         port = FakePort()
         self.assertGreater(self.replay(port, "inspect"), 2)
         self.assertEqual(port.commands, [b"!INFO\n"])
+
+    def test_legacy_image_cannot_start_hold(self):
+        port = FakePort()
+        with self.assertRaisesRegex(ValueError, "v2 required"):
+            self.replay(port, "hold")
+        self.assertEqual(port.commands, [b"!INFO\n", b"!STOP\n"])
+
+    def test_refuse_unverified_idle_pad(self):
+        class MissingPad(FakePort):
+            def write(self, data):
+                super().write(data)
+                if data == b"!INFO\n":
+                    self.reply = self.reply.rstrip() + b" v=2\n"
+
+        port = MissingPad()
+        with self.assertRaisesRegex(ValueError, "low readback missing"):
+            self.replay(port, "hold")
+        self.assertEqual(port.commands, [b"!INFO\n", b"!STOP\n"])
+
+    def test_frame_boundary_and_wrap(self):
+        start = 2**32 - 50000
+        for error in (-1, 0, 1):
+            check_cutoff(start, (start + 994 * 3030 + error) % 2**32)
+        with self.assertRaisesRegex(ValueError, "outside frame"):
+            check_cutoff(217502158, 220511269)
+        with self.assertRaisesRegex(ValueError, "timeout"):
+            check_cutoff(0, 3030)
 
     def test_step_requires_existing_hold(self):
         port = FakePort()

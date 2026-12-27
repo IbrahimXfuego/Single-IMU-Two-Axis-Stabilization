@@ -211,3 +211,34 @@ python3 -m src.calibration.manual_tilt data/raw/imu-tilt-horn-manual-20261227-21
   --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json \
   --start 10 14 --hold 19.35 19.55 --end 24 26
 ```
+
+## 2026-12-27 · PA7 frame-boundary cutoff and loaded repeat
+
+Version 1 wrote zero to the preloaded compare register and immediately generated a software update. That action resets the timer even during a high pulse. The original loaded step ran for 3,009,111 nominal µs before shutdown, or 993 complete 3,030-tick frames plus 321 ticks. This puts the stop well inside the 1,500-tick high interval. The disconnected run also stopped during the high interval, at roughly tick 460. These are MCU timing inferences. There was no independent electrical capture of the last pulse or confirmation of how the servo decoded it.
+
+Version 2 stages zero and waits for natural rollover on STOP, timeout and sensor fault. The logger checks the firmware version before enabling PWM, verifies alignment within 10 ticks and checks the PA7 low readback. Backed up version 1 privately and checked it against the previous readback. Verified STM32 ID 0x0412, programmed via CP2102 and verified the binary and unchanged flash above the first seven pages. The build uses 6,684 bytes of flash and 156 bytes of static RAM, excluding stack. SHA-256 was `b37a10ddd0f66402a73be7c79b679e4a9656b505e6b435ba0fabea9ba57fcba2`.
+
+Same hardware, calibration and recording convention as the initial loaded test. The user confirmed the base and reference marks, IMU attachment, cable slack and clearance. Pan remained unplugged. The 5 V supply behavior under load was not instrumented.
+
+| Time IST | Action | Evidence |
+| --- | --- | --- |
+| 212338 | inspect | Version 1 off. The mean force direction was 0.23° from the previous post-cutoff pose and 8.46° from its pre-cutoff pose. |
+| 212605 | disconnected-check | Version 2 rejected STEP from idle. The 1,500-tick interval ended after exactly 994 frames. PA7 read low. 516 samples. |
+| 212659 | hold | Reconnected PA7 with servo power off. Verified 1,520 ticks before the operator applied power. 183 samples. |
+| 212725 | step | [Raw IMU](../data/raw/tilt-pa7-step-20261227-212725.csv), [MCU events](../data/raw/tilt-pa7-step-20261227-212725.events.txt), [response](../results/tilt-pa7-step-20261227-212725-response.json). 403 samples at 70.78 Hz. No gaps, irregular intervals or clipping. |
+| 212906 | inspect | Operator confirmed motor power off. PA7 low and zero ticks. Mean force direction 0.06° from the version 2 post-cutoff mean. |
+
+The user saw a small movement only at power-on. The loaded 1,520 → 1,500 change registered +1.47° Z with a 1.62° gravity-direction change. Two consecutive samples above the rate threshold began at 24 ms. The sustained 1° displacement threshold was reached at 208 ms. Settling within ±0.25° for at least 300 ms took 279 ms. Sampling intervals were about 14 ms, with a 25 ms interval spanning the step. The two trials do not establish a fixed latency.
+
+The first empty frame was 3,002,730 ticks after the step, exactly 991 complete frames. The full report compares the last 250 ms before cutoff with available samples from +300 ms onward. The [matched comparison](../results/tilt-pa7-cutoff-comparison-20261227.json) instead ends both windows at +420 ms. Integrated Z changes were +8.69° originally and −0.02° on the repeat. Gravity-direction changes were 8.69° and 0.08°. The revised trace showed no comparable jump. One repeat supports the truncated-pulse explanation but does not establish causality or future reliability. Fixture handling and cable loading may also matter.
+
+![Matched cutoff traces](../results/tilt-pa7-cutoff-comparison-20261227.png)
+
+Replay from the repository root, with the event files beside the captures.
+
+```bash
+cal=data/processed/imu-tilt-horn-calibration-candidate-20261227.json
+python3 -m src.calibration.analyze_tilt_step data/raw/tilt-pa7-step-20261227-212725.csv --calibration "$cal"
+python3 -m src.calibration.compare_tilt_cutoff data/raw/tilt-pa7-step-20261227-211432.csv \
+  data/raw/tilt-pa7-step-20261227-212725.csv --calibration "$cal" --plot results/tilt-pa7-cutoff-comparison-20261227.png
+```

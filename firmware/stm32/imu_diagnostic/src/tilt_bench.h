@@ -59,18 +59,31 @@ static void tilt_init(void) {
 }
 
 static void tilt_report(const char *event) {
-    char line[104];
-    snprintf(line, sizeof line, "# tilt=%s ticks=%u update_us=%lu now_us=%lu ready=%u\n",
+    char line[128];
+    snprintf(line, sizeof line, "# tilt=%s ticks=%u update_us=%lu now_us=%lu ready=%u v=2 pa7=%u\n",
         event, active_ticks, (unsigned long)applied_us, (unsigned long)micros(),
-        good_samples >= 25);
+        good_samples >= 25, gpio_get(GPIOA, GPIO7) != 0);
     send(line);
 }
 
+// Stage every change, including zero, for a natural frame boundary.
+// Forcing UG on a running channel can truncate a high pulse.
+static uint16_t tilt_commit(unsigned width) {
+    TIM_CR1(TIM3) |= TIM_CR1_UDIS;
+    timer_set_oc_value(TIM3, TIM_OC2, width);
+    timer_clear_flag(TIM3, TIM_SR_UIF);
+    TIM_CR1(TIM3) &= ~TIM_CR1_UDIS;
+    while (!timer_get_flag(TIM3, TIM_SR_UIF)) {}
+    // TIM2 and TIM3 share the nominal 1 MHz tick.
+    uint32_t observed = micros();
+    uint16_t phase = TIM_CNT(TIM3);
+    applied_us = observed - phase;
+    active_ticks = width;
+    return phase;
+}
+
 static void tilt_off(void) {
-    timer_set_oc_value(TIM3, TIM_OC2, 0);
-    timer_generate_event(TIM3, TIM_EGR_UG);
-    active_ticks = 0;
-    applied_us = micros();
+    tilt_commit(0);
 }
 
 static void tilt_fault(void) {
@@ -84,18 +97,7 @@ static void tilt_fault(void) {
 }
 
 static void tilt_apply(unsigned width) {
-    // Freeze updates while staging CCR2, then wait for the first new frame.
-    // Both timers count nominal microseconds. Subtract elapsed frame ticks
-    // from TIM2 time to timestamp the rollover, independent of UART latency.
-    TIM_CR1(TIM3) |= TIM_CR1_UDIS;
-    timer_set_oc_value(TIM3, TIM_OC2, width);
-    timer_clear_flag(TIM3, TIM_SR_UIF);
-    TIM_CR1(TIM3) &= ~TIM_CR1_UDIS;
-    while (!timer_get_flag(TIM3, TIM_SR_UIF)) {}
-    uint32_t observed = micros();
-    uint16_t phase = TIM_CNT(TIM3);
-    applied_us = observed - phase;
-    active_ticks = width;
+    uint16_t phase = tilt_commit(width);
     // Sample the pad at the beginning and just after the high interval.
     bool high = phase < 100 && gpio_get(GPIOA, GPIO7);
     while (TIM_CNT(TIM3) < width + 20) {}

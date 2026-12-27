@@ -7,6 +7,16 @@ import time
 from .imu_data import CSV_FIELDS, MPU6500, Calibration, parse_sample, temperature_c, timing
 
 
+def check_cutoff(step, off):
+    """The first empty frame must follow a whole number of 3030-tick frames."""
+    elapsed = (off - step) % (1 << 32)
+    if not 3000000 <= elapsed < 3050000:
+        raise ValueError("Unexpected step timeout")
+    phase = elapsed % 3030
+    if min(phase, 3030 - phase) > 10:
+        raise ValueError("Cutoff outside frame boundary")
+
+
 def run(port, writer, events, calibration, action):
     """Run one command, or the full disconnected pin check. Fail closed."""
     previous = None
@@ -30,6 +40,11 @@ def run(port, writer, events, calibration, action):
                 fields = dict(item.split("=") for item in message.split()[1:])
                 if (fields["tilt"], int(fields["ticks"])) != expect or fields["ready"] != "1":
                     raise ValueError(f"Unexpected board state, expected {expect}")
+                if action not in ("stop", "inspect") and fields.get("v") != "2":
+                    raise ValueError("PA7 bench firmware v2 required before enabling PWM")
+                if (fields.get("v") == "2" and fields["ticks"] == "0"
+                        and fields.get("pa7") != "0"):
+                    raise ValueError("PA7 low readback missing while PWM should be off")
                 return int(fields["update_us"])
             packet = parse_sample(line)
             if len(packet) != 10 or packet[-1] != 0x70:
@@ -78,10 +93,9 @@ def run(port, writer, events, calibration, action):
                 read_for(0.8)
                 step = command("STEP", "step", 1500)
                 off = read_for(3.6, ("timeout", 0))
-                if not 3000000 <= (off - step) % (1 << 32) < 3050000:
-                    raise ValueError("Unexpected step timeout")
+                check_cutoff(step, off)
                 command("INFO", "info", 0)
-        read_for(0.4)
+        read_for(1.2 if action in ("step", "disconnected-check") else 0.4)
     except BaseException:
         if action != "inspect":
             port.write(b"!STOP\n")

@@ -51,12 +51,12 @@ The explicit `tilt_bench` environment adds USART1 RX on PA10 and TIM3 channel 2 
 
 Build with `pio run -d firmware/stm32/imu_diagnostic -e tilt_bench`. Use the corresponding binary and a serial uploader with readback verification. The application uses 115200 8N1. Bootloader communication uses 115200 8E1 here.
 
-**Do not rely on pulse cutoff to hold position.** The loaded trial showed a further 8.7° of IMU rotation after cutoff. Support the mechanism so it cannot fall if the servo loses torque. Resolve the unexpected change before another powered test. The separate supply switch removes motor power. Firmware cannot disconnect that supply.
+**Do not rely on pulse cutoff to hold position.** Version 1 could truncate the last pulse. A loaded test showed an additional 8.7° of rotation, which did not recur in the first version 2 trial. Support the mechanism so it cannot fall if the servo loses torque. The separate supply switch removes motor power. Firmware cannot disconnect that supply.
 
 - At startup CCR2 is zero. Commands are ASCII with LF only. The default host action `inspect` sends `!INFO` and expects zero ticks. `disconnected-check` actively generates pulses and requires the PA7 servo lead removed.
 - After 25 good samples, `!HOLD` selects 1,520 ticks for at most about 60 s. The host `hold` action ends while this signal is still active. A separate `!STEP` request is accepted only after at least 1 s at hold. It selects 1,500 ticks for about 3 s, then sets zero. The frame is 3,030 nominal microseconds. There is no automatic return move.
 - `!STOP`, sensor faults and invalid complete commands disable pulses. The watchdog starts on the first hold. After a stall the MCU may reset. Neither a reset nor cutting PWM guarantees a stationary load.
-- For hold and step, `update_us` estimates the first changed frame start from TIM2 time minus TIM3 phase at the update event. The firmware checks the PA7 input level early in the high interval and shortly after the compare. It cannot independently verify the oscillator, pulse width or signal voltage at the servo. For a stop, the timestamp follows the forced update. `now_us` is report time.
+- For hold and step, `update_us` estimates the first changed frame start from TIM2 time minus TIM3 phase at the update event. The firmware checks the PA7 input level early in the high interval and shortly after the compare. It cannot independently verify the oscillator, pulse width or signal voltage at the servo. Version 2 stages a zero compare on stop, fault or timeout. The in-progress pulse finishes and the first empty frame starts at the next natural rollover. The stop timestamp marks that rollover. A hardware reset or loss of power can still interrupt a pulse. `now_us` is report time.
 
 A read-only status check with a new output filename from the repository root uses
 
@@ -65,4 +65,4 @@ python3 -m src.calibration.tilt_bench /dev/ttyUSB0 data/raw/tilt-status-NEW.csv 
   --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json
 ```
 
-The logger keeps a sibling `.events.txt` file. Inspect and step recordings have different event sequences. Replay only a complete single-step pair with the procedure in the [experiment log](../../../docs/servo-experiment-log.md).
+The logger requires version 2 for commands that enable pulses. After a step it checks the time to cutoff against an integer number of frames (within 10 timer ticks for timestamp uncertainty), checks the low PA7 readback and continues logging for 1.2 s. The logger keeps a sibling `.events.txt` file. Inspect and step recordings have different event sequences. Replay only a complete single-step pair with the procedure in the [experiment log](../../../docs/servo-experiment-log.md).
