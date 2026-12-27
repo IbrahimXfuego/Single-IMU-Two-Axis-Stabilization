@@ -1,0 +1,45 @@
+{
+  "capture": "data/raw/imu-tilt-horn-manual-20261227-212114.csv",
+  "calibration": "data/processed/imu-tilt-horn-calibration-candidate-20261227.json",
+  "pose_windows_s": [
+    [
+      10.0,
+      14.0
+    ],
+    [
+      19.35,
+      19.55
+    ],
+    [
+      24.0,
+      26.0
+    ]
+  ],
+  "initial_residual_xyz_deg_s": [
+    0.11332780500034438,
+    -0.08962082356105139,
+    -0.11810739259279726
+  ],
+  "outbound_xyz_deg": [
+    1.656455471317228,
+    -1.788187392305984,
+    -18.804920647352652
+  ],
+  "return_xyz_deg": [
+    1.0064308056649676,
+    -0.7853585274174479,
+    18.704500781800977
+  ],
+  "outbound_positive_unit_xyz": [
+    0.017320848276320633,
+    -0.026721826930089777,
+    -0.9994928374833443
+  ],
+  "opposition_error_deg": 11.256797812167358,
+  "projected_outbound_deg": 18.871858344382566,
+  "projected_return_deg": -18.656596110178434,
+  "projected_final_offset_deg": 0.2152622342041304,
+  "gravity_outbound_deg": 18.922923461781615,
+  "gravity_return_deg": 18.72703515251402,
+  "gravity_final_separation_deg": 0.20067205533336835
+}

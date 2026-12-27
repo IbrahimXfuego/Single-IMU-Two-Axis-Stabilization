@@ -193,3 +193,21 @@ Replay from the repository root with the matching event file beside the CSV.
 python3 -m src.calibration.analyze_tilt_step data/raw/tilt-pa7-step-20261227-211432.csv \
   --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json
 ```
+
+## 2026-12-27 · Hand rotation facing the IMU
+
+The CP2102 status query returned PA7 at zero ticks and the operator confirmed external motor power off. The installed tilt bench firmware from `524e594` continued streaming MPU-6500 samples. No motion commands or firmware changes. Run `211957` was stationary before the cue (2,826 samples, 70.42 Hz). Excluded it from the motion fit.
+
+For [run 212114](../data/raw/imu-tilt-horn-manual-20261227-212114.csv), the cue was to face the red LED side of the board and turn the entire assembly clockwise like a steering wheel. The operator reported no deliberate pause. The [capture](../results/imu-tilt-horn-manual-20261227-212114.json) contains 2,820 samples at 70.26 Hz, 29.71–30.70 °C, without gaps, irregular intervals or clipping. The December 27 calibration and the local 10–14 s gyro residual were applied.
+
+- Used a short window around the integrated Z extremum at 19.455 s in place of a static hold. The [replay](../results/imu-tilt-horn-manual-20261227-212114-axis.json) gives −18.80° Z outbound and +18.70° Z back, ending about −0.10° on Z. The initial and final gravity vectors differed by 0.20°. The turnaround was moving, so its force direction is only a cross-check. The hand paths deviated from exact opposition by 11.3°. This is an axis check, not a precise angle calibration.
+- The fitted outbound axis was (+0.017, −0.027, −0.999) in sensor XYZ. Compare each fitted hand axis to the normalized [powered gyro displacement](../results/tilt-pa7-step-20261227-211432-response.json) via the inverse cosine of the absolute dot product. The first hand trial was 85.2° away from the powered axis. This repeat was 5.5° away, with the opposite sign to the 1,520 → 1,500 step. Use Z as the provisional tilt channel. The earlier hand motion remains valid for a different axis.
+- The pre-cue pose was consistent with the IMU orientation recorded after the prior PWM cutoff. This passive trial cannot identify the cause of that change. Continue with power off and check physical references before another powered test.
+
+Replay with the middle interval interpreted as a moving turnaround.
+
+```bash
+python3 -m src.calibration.manual_tilt data/raw/imu-tilt-horn-manual-20261227-212114.csv \
+  --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json \
+  --start 10 14 --hold 19.35 19.55 --end 24 26
+```

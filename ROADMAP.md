@@ -3,7 +3,7 @@
 ## December 27 restart
 
 1. Completed the stationary check and [manual rightward tilt](docs/servo-experiment-log.md#2026-12-27--manual-rightward-tilt-and-return) on the current mount. Repeat both if the IMU moves relative to the horn.
-2. Completed a disconnected PA7 check and one pan-fixed loaded tilt step. The loaded step was predominantly **sensor Z**, unlike the earlier hand tilt. A 20-tick decrease gave +1.66° Z in this trial.
+2. Completed a disconnected PA7 check and one pan-fixed loaded tilt step. The loaded step was predominantly **sensor Z**, unlike the earlier hand tilt. A 20-tick decrease gave +1.66° Z in this trial. An unpowered repeat facing the IMU like a clock face also isolated Z, with about −18.8° outbound and +18.7° back.
 3. Resolve the additional 8.7° IMU rotation after pulse cutoff. With power removed, check the base, horn and board against separate marks, allow cable slack and support the mechanism for loss of holding torque. Verify startup clearance, the stop procedure and the supply before repeating.
 4. Confirm the loaded direction and gain on repeated small steps in both directions. Only then start limited tilt feedback.
 

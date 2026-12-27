@@ -25,6 +25,7 @@
 
 - Flashed the [tilt bench image](firmware/stm32/imu_diagnostic/README.md#pa7-tilt-bench) over CP2102 and verified flash and unloaded PA7 logic. One loaded 1,520 → 1,500 tick step measured +1.66° about **sensor Z**, with 67 ms sustained rate onset and 295 ms settling within ±0.25°. [Trace and timing](results/tilt-pa7-step-20261227-211432-response.json).
 - PA7 returned to zero ticks. The IMU then registered a further 8.7° rotation. The operator saw only the small step. The source remains unresolved. Leave the servo supply off until the fixture, wiring and behavior on signal loss have been checked.
+- With the motor supply off, [a repeat hand turn facing the IMU](results/imu-tilt-horn-manual-20261227-212114-axis.json) gave −18.8° Z out and +18.7° Z back. Its axis was within 5.5° of the powered step axis, with opposite sign. No stationary hold at reversal. The repeat supports using sensor Z and leaves the post-cutoff rotation unresolved.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
