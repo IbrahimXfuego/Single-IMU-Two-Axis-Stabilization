@@ -1,6 +1,12 @@
 # Roadmap
 
-## December 20 demo plan (IST)
+## December 27 restart
+
+1. Verify a stationary capture on the current tilt-horn mount and recheck the signed tilt axis if the board orientation changed. Use the saved bench gyro bias as a candidate and retain the original calibration.
+2. With pan fixed, check clearance, cable slack and the separate servo supply. Prepare a loaded open-loop tilt test with PWM on PA7 and IMU data plus the actual PWM update timestamp on the same STM32 clock.
+3. Start with one small step inside the loaded mechanism's verified range. Measure direction, settling and supply behavior before attempting tilt feedback.
+
+## December 20 demo plan (historical, IST)
 
 The deliverable is one measured closed-loop tilt demo on the STM32 with the calibrated MPU-6500 mounted on the payload. Pan stays fixed for the baseline. A short two-axis demo is a stretch goal after the tilt comparison passes.
 
@@ -26,11 +32,13 @@ If STM32 acquisition blocks progress tonight, use the known ESP8266 streamer to 
 - [ ] Verify bench hardware and safe electrical and mechanical bounds.
 - [x] Observe pan motion at the first powered command with tilt electrically disconnected.
 - [x] Measure the local settled-angle change and return consistency on standalone pan.
-- [ ] Verify sensor communication and calibration sanity after mounting, before using the IMU for motion measurements.
+- [x] Verify STM32 sensor communication and calibration sanity on the December 25 mount.
+- [x] Verify stationary signal quality and gyro bias on the current horn mount.
+- [ ] Verify the signed tilt axis on the current horn mount.
 - [x] Record local standalone pan step response and marker-to-motion timing.
 - [ ] Validate pan response with the intended assembly load.
 - [ ] Analyze the measurements and validate a candidate actuator model.
-- [ ] Migrate relevant acquisition firmware to STM32F103C6T6A.
+- [x] Build the STM32F103C6T6A IMU-only acquisition firmware and verify UART capture.
 - [ ] Establish conventional single-axis stabilization baseline.
 - [x] Measure the local standalone tilt response and marker-to-motion timing.
 - [ ] Validate loaded tilt response and evaluate dual-axis integration.

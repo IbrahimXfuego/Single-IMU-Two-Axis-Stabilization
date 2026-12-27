@@ -1,4 +1,4 @@
-# Project status — 2026-12-19
+# Project status — 2026-12-27
 
 ## Inherited, evidenced
 - MPU-6500 sensor identity 0x70, I2C 0x68. Original firmware and logs preserved.
@@ -8,7 +8,7 @@
 
 ## Session verification
 - On 2026-12-16, all 40 inherited files matched their SHA-256 manifest, all five synthetic Python tests passed, and the saved fit parameters were reproduced exactly from the recorded samples.
-- Reanalysis of the historical stationary and tilted captures is recorded in the [characterization log](docs/servo-experiment-log.md). A firmware rebuild and remounted hardware check are still pending.
+- Reanalysis of the historical stationary and tilted captures is recorded in the [characterization log](docs/servo-experiment-log.md).
 - The standalone STM32 signal-check project built in PlatformIO debug mode using `ststm32@20.1.0` and the `genericSTM32F103C6` board profile. The ELF exposes both loopback readings for SWD debugging.
 - Programmed and verified the PA6 signal-check image over ST-Link. Three PA6-to-PA0 loopback reads after reset each reported 1,519 ticks high and 3,029 ticks per frame, within one tick of the configured intervals. The servo stayed unplugged. See the [characterization log](docs/servo-experiment-log.md).
 - The user observed pan motion on power-up with its signal connected to PA6 and the tilt assembly attached but electrically disconnected. The pan servo is secured to a fixed base that the user chose as the angular reference. The angle and settling behavior have yet to be recorded.
@@ -19,16 +19,18 @@
 - Built and flashed the `pan_delay` environment. With the servo supply off, ST-Link verified the two command values and PC13 marker states. The marker readback was 3 timer ticks after the first new pulse started for both directions.
 - Analyzed the six-step PC13-marked sweep. The standalone pan reached the 1° motion threshold about 67–101 ms after the first changed pulse, with a median of about 100 ms and typical 34 ms frame spacing. Five steps settled in about 0.17–0.24 s within ±1°. The first took about 0.60 s. This completes the local standalone pan bench characterization.
 - Completed the standalone tilt sweep between 1,470 and 1,520 ticks. Three video-measured round trips averaged about 5.1° per 50 ticks and the return positions spanned about 0.3° in the measurements. The median marker-to-detectable-motion delay was about 67 ms, with frame spacing about 33 ms. Settling within ±1° took about 0.30–0.37 s toward 1,470 and 0.17–0.20 s toward 1,520.
+- Recovered and replayed the December 25 STM32 UART captures from the handoff. Both STM32 IMU diagnostic environments build here. The December 25 gyro-bias candidate preserved the original accelerometer calibration.
+- Two captures from the current tilt-horn mount ran at 70.19 Hz with zero gaps or clipping. Corrected specific-force magnitude was about 1.011 g. A new gyro-bias candidate fitted on the first run left less than 0.011 °/s mean residual on each axis of the independent repeat. The result applies to the tested mount and temperature.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
 - Verify servo supply behavior and fixture clearance with the intended load. The user has a 5 V, 1 A servo supply and no oscilloscope. OpenOCD reported approximately 3.27 V at the STM32 target powered through ST-Link. Servo supply voltage during loaded motion remains unmeasured.
-- Remounted IMU sanity check before later IMU-based motion and timing measurements.
-- Validate the local pan slope and command-to-motion delay with the intended load.
-- STM32 migration, two-axis controller, disturbance estimation and prediction are not implemented.
+- Verify the signed tilt axis on the current mount.
+- Validate the local servo slopes and command-to-motion delays with the intended load.
+- The STM32 acquisition port is built and verified over UART. Live SWD ring logging, the combined PWM/IMU bench image, feedback and prediction remain pending.
 
 ## Repository
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Follow the [December 20 demo plan](ROADMAP.md#december-20-demo-plan-ist). Start with the remounted MPU-6500 and STM32 acquisition, then run the loaded tilt check and a one-axis feedback comparison. Keep the standalone servo measurements as initial bench evidence.
+Follow the [December 27 restart](ROADMAP.md#december-27-restart). After checking the signed tilt axis, prepare a single open-loop loaded tilt step with the pan fixed. Log the actual PWM update and IMU samples on the same STM32 timebase before attempting feedback.

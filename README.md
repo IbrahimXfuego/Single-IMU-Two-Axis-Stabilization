@@ -2,13 +2,15 @@
 
 New, independent project seed. The previous Visual Tracking project is not part of this project. The only inherited material is the existing MPU-6500 calibration, its measurement evidence, associated ESP8266 acquisition firmware and Python tooling.
 
-**Current milestone: characterization of one positional servo, not implementation of the final control system.**
+**Current milestone: verify the remounted IMU and measure one loaded open-loop tilt step.**
 
 Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md) before proceeding. The [calibration summary](docs/calibration/summary.md) explains the measured values. The [original experiment log](EXPERIMENT_LOG.md) records their provenance.
 
 Use the [single-servo bench procedure](docs/single-servo-characterization.md) for the remounted IMU check and actuator tests. Record new sessions in the [characterization log](docs/servo-experiment-log.md).
 
 Open [the STM32 signal-check folder](firmware/stm32/servo_signal_check/) as a separate VS Code PlatformIO project. It uses ST-Link V2 to program the STM32F103C6 and generates a fixed pulse for measurement with the servo disconnected.
+
+The [STM32 IMU diagnostic](firmware/stm32/imu_diagnostic/README.md) provides serial and SWD acquisition with servo outputs inactive. The December 25 captures are under `data/raw/`, with the corresponding reports under `results/`.
 
 ## Existing ESP8266 calibration tooling
 
