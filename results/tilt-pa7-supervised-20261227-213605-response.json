@@ -1,0 +1,112 @@
+{
+  "capture": "data/raw/tilt-pa7-supervised-20261227-213605.csv",
+  "calibration": "data/processed/imu-tilt-horn-calibration-candidate-20261227.json",
+  "moves": [
+    {
+      "pair": 1,
+      "delta_ticks": -20,
+      "update_us": 211927326,
+      "gyro_z_deg": 1.8710117896349618,
+      "gravity_separation_deg": 1.7087134748847912,
+      "gain_deg_per_tick": -0.09355058948174809,
+      "bias_z_deg_s": -0.07853883592400578,
+      "rate_threshold_deg_s": 1.0,
+      "rate_onset_s": 0.024793,
+      "one_degree_s": 0.196291,
+      "settling_s": 0.3676,
+      "peak_abs_rate_deg_s": 7.36357180898278
+    },
+    {
+      "pair": 1,
+      "delta_ticks": 20,
+      "update_us": 213657456,
+      "gyro_z_deg": -1.6535289361011583,
+      "gravity_separation_deg": 1.7635467004215888,
+      "gain_deg_per_tick": -0.08267644680505791,
+      "bias_z_deg_s": -0.08283325740287603,
+      "rate_threshold_deg_s": 1.0,
+      "rate_onset_s": 0.038974000000000064,
+      "one_degree_s": 0.21151600000000004,
+      "settling_s": 0.26932500000000004,
+      "peak_abs_rate_deg_s": 9.548164303889495
+    },
+    {
+      "pair": 2,
+      "delta_ticks": -20,
+      "update_us": 215390616,
+      "gyro_z_deg": 1.5451266321121326,
+      "gravity_separation_deg": 1.5409121986115064,
+      "gain_deg_per_tick": -0.07725633160560663,
+      "bias_z_deg_s": -0.04739159982381387,
+      "rate_threshold_deg_s": 1.2466034382338433,
+      "rate_onset_s": 0.024793999999999983,
+      "one_degree_s": 0.25332,
+      "settling_s": 0.3390179999999998,
+      "peak_abs_rate_deg_s": 7.637768084332969
+    },
+    {
+      "pair": 2,
+      "delta_ticks": 20,
+      "update_us": 217120746,
+      "gyro_z_deg": -1.6449824237549984,
+      "gravity_separation_deg": 1.61270622527915,
+      "gain_deg_per_tick": -0.08224912118774992,
+      "bias_z_deg_s": -0.08137924068168374,
+      "rate_threshold_deg_s": 1.0,
+      "rate_onset_s": 0.06784800000000057,
+      "one_degree_s": 0.24054900000000057,
+      "settling_s": 0.29827199999999987,
+      "peak_abs_rate_deg_s": 8.648854961832061
+    },
+    {
+      "pair": 3,
+      "delta_ticks": -20,
+      "update_us": 218853906,
+      "gyro_z_deg": 1.699589977242948,
+      "gravity_separation_deg": 1.7499959355508061,
+      "gain_deg_per_tick": -0.0849794988621474,
+      "bias_z_deg_s": -0.05226509191548456,
+      "rate_threshold_deg_s": 1.0,
+      "rate_onset_s": 0.02476099999999981,
+      "one_degree_s": 0.22474999999999934,
+      "settling_s": 0.4954179999999999,
+      "peak_abs_rate_deg_s": 7.886916385584946
+    },
+    {
+      "pair": 3,
+      "delta_ticks": 20,
+      "update_us": 220584036,
+      "gyro_z_deg": -1.7671533557407688,
+      "gravity_separation_deg": 1.7731136829006062,
+      "gain_deg_per_tick": -0.08835766778703844,
+      "bias_z_deg_s": -0.09610115998375572,
+      "rate_threshold_deg_s": 1.0,
+      "rate_onset_s": 0.024787999999999144,
+      "one_degree_s": 0.15466999999999942,
+      "settling_s": 0.2125009999999996,
+      "peak_abs_rate_deg_s": 10.855507088331517
+    }
+  ],
+  "to_1500": {
+    "mean_gyro_z_deg": 1.7052427996633475,
+    "mean_gain_deg_per_tick": -0.08526213998316737,
+    "median_rate_onset_s": 0.024793,
+    "median_one_degree_s": 0.22474999999999934,
+    "median_settling_s": 0.3676
+  },
+  "to_1520": {
+    "mean_gyro_z_deg": -1.6885549051989752,
+    "mean_gain_deg_per_tick": -0.08442774525994876,
+    "median_rate_onset_s": 0.038974000000000064,
+    "median_one_degree_s": 0.21151600000000004,
+    "median_settling_s": 0.26932500000000004
+  },
+  "return_vs_initial_gravity_deg": [
+    0.051321433860283906,
+    0.06880607071956144,
+    0.09486774431575504
+  ],
+  "after_cutoff_gravity_deg": 0.03253883389400888,
+  "peak_after_cutoff_z_deg_s": 0.18266085059978193,
+  "last_dwell_us": 3008790
+}

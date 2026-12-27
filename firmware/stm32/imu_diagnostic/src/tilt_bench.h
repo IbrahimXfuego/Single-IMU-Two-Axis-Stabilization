@@ -4,10 +4,10 @@
 #include <string.h>
 
 enum { FRAME = 3030, HOLD = 1520, STEP = 1500 };
-enum command { NONE, INFO, START_HOLD, SINGLE_STEP, STOP };
+enum command { NONE, INFO, START_HOLD, SINGLE_STEP, RETURN_HOLD, STOP };
 static volatile enum command pending;
 static volatile unsigned used;
-static unsigned active_ticks, good_samples;
+static unsigned active_ticks, good_samples, steps;
 static uint32_t applied_us;
 
 // A single mailbox prevents queued moves. Reject partial, malformed or
@@ -31,6 +31,7 @@ void usart1_isr(void) {
             if (!memcmp(line, "!INFO", 5)) cmd = INFO;
             if (!memcmp(line, "!HOLD", 5)) cmd = START_HOLD;
             if (!memcmp(line, "!STEP", 5)) cmd = SINGLE_STEP;
+            if (!memcmp(line, "!BACK", 5)) cmd = RETURN_HOLD;
         }
         pending = pending == NONE ? cmd : STOP;
         used = 0;
@@ -60,7 +61,7 @@ static void tilt_init(void) {
 
 static void tilt_report(const char *event) {
     char line[128];
-    snprintf(line, sizeof line, "# tilt=%s ticks=%u update_us=%lu now_us=%lu ready=%u v=2 pa7=%u\n",
+    snprintf(line, sizeof line, "# tilt=%s ticks=%u update_us=%lu now_us=%lu ready=%u v=3 pa7=%u\n",
         event, active_ticks, (unsigned long)applied_us, (unsigned long)micros(),
         good_samples >= 25, gpio_get(GPIOA, GPIO7) != 0);
     send(line);
@@ -105,7 +106,7 @@ static void tilt_apply(unsigned width) {
         tilt_fault();
         return;
     }
-    tilt_report(width == HOLD ? "hold" : "step");
+    tilt_report(width == STEP ? "step" : (steps ? "back" : "hold"));
 }
 
 static void tilt_service(uint32_t interval_us) {
@@ -125,7 +126,9 @@ static void tilt_service(uint32_t interval_us) {
     nvic_enable_irq(NVIC_USART1_IRQ);
     iwdg_reset();
     uint32_t age = micros() - applied_us;
-    if (active_ticks && age >= (active_ticks == HOLD ? 60000000u : 3000000u)) {
+    // Only the initial reference gets a long window for manual power-up.
+    // Each subsequent position expires independently if the host disappears.
+    if (active_ticks && age >= (steps ? 3000000u : 60000000u)) {
         tilt_off();
         tilt_report("timeout");
     } else if (cmd == STOP) {
@@ -134,10 +137,14 @@ static void tilt_service(uint32_t interval_us) {
     } else if (cmd == INFO) {
         tilt_report("info");
     } else if (cmd == START_HOLD && !active_ticks && good_samples >= 25) {
+        steps = 0;
         iwdg_set_period_ms(500);
         tilt_apply(HOLD);
-    } else if (cmd == SINGLE_STEP && active_ticks == HOLD && age >= 1000000u) {
+    } else if (cmd == SINGLE_STEP && active_ticks == HOLD && steps < 3 && age >= 1000000u) {
+        steps++;
         tilt_apply(STEP);
+    } else if (cmd == RETURN_HOLD && active_ticks == STEP && age >= 1000000u) {
+        tilt_apply(HOLD);
     } else if (cmd != NONE) {
         tilt_report("rejected");
     }

@@ -67,6 +67,18 @@ class TestBench(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "timeout"):
             check_cutoff(0, 3030)
 
+    def test_roundtrip_rejects_v2(self):
+        class OldBoard(FakePort):
+            def write(self, data):
+                super().write(data)
+                if data == b"!INFO\n":
+                    self.reply = self.reply.rstrip() + b" v=2 pa7=0\n"
+
+        port = OldBoard(1520)
+        with self.assertRaisesRegex(ValueError, "v3"):
+            self.replay(port, "roundtrip")
+        self.assertEqual(port.commands, [b"!INFO\n", b"!STOP\n"])
+
     def test_step_requires_existing_hold(self):
         port = FakePort()
         with self.assertRaisesRegex(ValueError, "Unexpected board state"):
@@ -104,3 +116,34 @@ class StepReplayTest(unittest.TestCase):
         self.assertAlmostEqual(result["two_sample_rate_onset_s"], 0.066593)
         with self.assertRaisesRegex(ValueError, "timeout"):
             step_response(rows, events[:-1], calibration)
+
+
+class LoadedRoundTripTest(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        self.path = root / "data/raw/tilt-pa7-supervised-20261227-213605.csv"
+        self.cal = Calibration.from_file(
+            root / "data/processed/imu-tilt-horn-calibration-candidate-20261227.json")
+        self.events = [dict(pair.split("=") for pair in line.split()[1:])
+                       for line in self.path.with_suffix(".events.txt").read_text().splitlines()]
+
+    def test_signed_response_and_cutoff(self):
+        from src.calibration.analyze_tilt_roundtrip import measure
+        from src.calibration.calibrate import read_capture
+        data = measure(read_capture(self.path), self.events, self.cal)
+        self.assertEqual(len(data["moves"]), 6)
+        self.assertTrue(all(m["delta_ticks"]*m["gyro_z_deg"] < 0 for m in data["moves"]))
+        self.assertAlmostEqual(data["to_1500"]["mean_gyro_z_deg"], 1.705, places=3)
+        self.assertAlmostEqual(data["to_1520"]["mean_gyro_z_deg"], -1.689, places=3)
+        self.assertLess(max(data["return_vs_initial_gravity_deg"]), 0.1)
+        self.assertLess(data["after_cutoff_gravity_deg"], 0.05)
+
+    def test_missing_or_mistimed_return(self):
+        from src.calibration.analyze_tilt_roundtrip import transition_times
+        with self.assertRaisesRegex(ValueError, "three loaded"):
+            transition_times(self.events[:5] + self.events[6:])
+        back = self.events[5]
+        back["update_us"] = str(int(back["update_us"]) + 500)
+        with self.assertRaisesRegex(ValueError, "outside frame"):
+            transition_times(self.events)

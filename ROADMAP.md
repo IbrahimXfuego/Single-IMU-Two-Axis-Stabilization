@@ -5,7 +5,8 @@
 1. Completed the stationary check and [manual rightward tilt](docs/servo-experiment-log.md#2026-12-27--manual-rightward-tilt-and-return) on the current mount. Repeat both if the IMU moves relative to the horn.
 2. Completed a disconnected PA7 check and one pan-fixed loaded tilt step. The loaded step was predominantly **sensor Z**, unlike the earlier hand tilt. A 20-tick decrease gave +1.66° Z in this trial. An unpowered repeat facing the IMU like a clock face also isolated Z, with about −18.8° outbound and +18.7° back.
 3. Fixed pulse truncation on shutdown. [The marked version 2 repeat](results/tilt-pa7-cutoff-comparison-20261227.json) showed no comparable jump. Check for recurrence on each trial, retain support in case of torque loss and verify the supply under load.
-4. Confirm the loaded direction and gain on repeated small steps in both directions. Only then start limited tilt feedback.
+4. Completed [three two-way trials](results/tilt-pa7-supervised-20261227-213605.png). The measured local slope is approximately −0.085° per tick on Z between 1,500 and 1,520 ticks.
+5. Prepare a bounded, rate-limited tilt loop with pan fixed. First test the correction sign without driving the servo. Retain fault shutdown, continuous logging and mechanical support. Verify supply behavior under load before closed-loop operation.
 
 ## December 20 demo plan (historical, IST)
 
@@ -38,14 +39,15 @@ If STM32 acquisition blocks progress tonight, use the known ESP8266 streamer to 
 - [x] Measure the signed direction of a manual tilt on the current horn mount.
 - [x] Log one loaded step, identify its dominant sensor axis and measure timing on the STM32 clock.
 - [x] Correct the mid-pulse stop and verify frame timing with a disconnected check and a loaded repeat.
-- [ ] Check for recurrence and verify direction, delay and local gain on repeated loaded steps both ways.
+- [x] Check for recurrence and verify direction, delay and local gain on repeated loaded steps both ways.
 - [x] Record local standalone pan step response and marker-to-motion timing.
 - [ ] Validate pan response with the intended assembly load.
 - [ ] Analyze the measurements and validate a candidate actuator model.
 - [x] Build the STM32F103C6T6A IMU-only acquisition firmware and verify UART capture.
 - [ ] Establish conventional single-axis stabilization baseline.
 - [x] Measure the local standalone tilt response and marker-to-motion timing.
-- [ ] Validate loaded tilt response and evaluate dual-axis integration.
+- [x] Measure local loaded tilt response in both directions.
+- [ ] Evaluate dual-axis integration after tilt feedback and loaded pan tests.
 - [ ] Investigate model-based estimation and predictive compensation with explicit limitations.
 - [ ] Evaluate measured performance and finalize documentation.
 

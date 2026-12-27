@@ -54,7 +54,7 @@ Build with `pio run -d firmware/stm32/imu_diagnostic -e tilt_bench`. Use the cor
 **Do not rely on pulse cutoff to hold position.** Version 1 could truncate the last pulse. A loaded test showed an additional 8.7° of rotation, which did not recur in the first version 2 trial. Support the mechanism so it cannot fall if the servo loses torque. The separate supply switch removes motor power. Firmware cannot disconnect that supply.
 
 - At startup CCR2 is zero. Commands are ASCII with LF only. The default host action `inspect` sends `!INFO` and expects zero ticks. `disconnected-check` actively generates pulses and requires the PA7 servo lead removed.
-- After 25 good samples, `!HOLD` selects 1,520 ticks for at most about 60 s. The host `hold` action ends while this signal is still active. A separate `!STEP` request is accepted only after at least 1 s at hold. It selects 1,500 ticks for about 3 s, then sets zero. The frame is 3,030 nominal microseconds. There is no automatic return move.
+- After 25 good samples, `!HOLD` selects 1,520 ticks for at most about 60 s. The host `hold` action ends while this signal is still active. A separate `!STEP` request is accepted only after at least 1 s at hold. It selects 1,500 ticks and times out to zero after about 3 s unless a return is requested. The frame is 3,030 nominal microseconds. There is no automatic return move.
 - `!STOP`, sensor faults and invalid complete commands disable pulses. The watchdog starts on the first hold. After a stall the MCU may reset. Neither a reset nor cutting PWM guarantees a stationary load.
 - For hold and step, `update_us` estimates the first changed frame start from TIM2 time minus TIM3 phase at the update event. The firmware checks the PA7 input level early in the high interval and shortly after the compare. It cannot independently verify the oscillator, pulse width or signal voltage at the servo. Version 2 stages a zero compare on stop, fault or timeout. The in-progress pulse finishes and the first empty frame starts at the next natural rollover. The stop timestamp marks that rollover. A hardware reset or loss of power can still interrupt a pulse. `now_us` is report time.
 
@@ -65,4 +65,14 @@ python3 -m src.calibration.tilt_bench /dev/ttyUSB0 data/raw/tilt-status-NEW.csv 
   --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json
 ```
 
-The logger requires version 2 for commands that enable pulses. After a step it checks the time to cutoff against an integer number of frames (within 10 timer ticks for timestamp uncertainty), checks the low PA7 readback and continues logging for 1.2 s. The logger keeps a sibling `.events.txt` file. Inspect and step recordings have different event sequences. Replay only a complete single-step pair with the procedure in the [experiment log](../../../docs/servo-experiment-log.md).
+The logger accepts versions 2 and 3 for single-step tests and requires version 3 for round trips. After a step it checks the time to cutoff against an integer number of frames (within 10 timer ticks for timestamp uncertainty), checks the low PA7 readback and continues logging for 1.2 s. The logger keeps a sibling `.events.txt` file. Inspect and step recordings have different event sequences. Replay only a complete single-step pair with the procedure in the [experiment log](../../../docs/servo-experiment-log.md).
+
+### Version 3 return test
+
+After a full second at 1,500 ticks, `!BACK` may restore 1,520 at the next frame boundary. Each position following the initial hold times out after 3 s. No more than three STEP commands are accepted per hold session. The final return expires through the same zero-compare path. Only an explicit new hold can start another sequence.
+
+- `roundtrip-check` requires PA7 physically disconnected and both servo supplies off. It tests BACK at idle, three pairs, fourth STEP rejection and final cutoff.
+- For loaded tests prefer `supervised` from an interactive Linux terminal. Start with both motors off, pan unplugged, the marked fixture secure, tilt on PA7 and all travel clear. Log through power-up over the same CP2102 connection. After the confirmed 1,520 reference, apply tilt power with hands clear. Enter `GO` only if steady. Any other response cancels. Abort on binding, repeated jerks, buzzing or reset by cutting motor power. The host waits up to 50 s for confirmation, rechecks the hold and requests three pairs at roughly 1.7 s intervals. Switch off immediately after the test.
+- `roundtrip` requires an existing active 1,520 reference. It cannot observe faults between sessions. Use `supervised` to avoid that gap. Each action needs a fresh CSV path. Preserve partial captures separately and exclude them from response estimates.
+
+Replay the complete run with the matching events as described in the [experiment log](../../../docs/servo-experiment-log.md).

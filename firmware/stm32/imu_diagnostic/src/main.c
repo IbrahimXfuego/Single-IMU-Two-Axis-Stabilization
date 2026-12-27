@@ -208,7 +208,7 @@ int main(void) {
 #endif
         send("# stream=mpu6500_raw_v1\n");
 #ifdef TILT_BENCH
-        send("# firmware=tilt_bench_v2 pin=PA7 state=off\n");
+        send("# firmware=tilt_bench_v3 pin=PA7 state=off\n");
 #endif
         uint32_t last_sample = micros();
         unsigned errors = 0;

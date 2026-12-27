@@ -27,16 +27,18 @@
 - PA7 returned to zero ticks. The IMU then registered a further 8.7° rotation. The operator saw only the small step. This first run used the version 1 forced cutoff. See the repeat below.
 - With the motor supply off, [a repeat hand turn facing the IMU](results/imu-tilt-horn-manual-20261227-212114-axis.json) gave −18.8° Z out and +18.7° Z back. Its axis was within 5.5° of the powered step axis, with opposite sign. No stationary hold at reversal. The repeat supports using sensor Z.
 - Fixed a PA7 shutdown defect that could truncate the last pulse. Version 2 was flashed over CP2102 and verified with a disconnected check and one loaded repeat. At 300–420 ms after cutoff, Z changed by −0.02° versus +8.69° previously. The user reported slight movement on power-up only. The original cause is plausible but unproven. [Matched traces](results/tilt-pa7-cutoff-comparison-20261227.png) and [repeat results](results/tilt-pa7-step-20261227-212725-response.json).
-- The operator confirmed power off. The final readback showed PA7 low and zero ticks. The latest loaded step gave +1.47° Z for −20 ticks and settled in 279 ms within ±0.25° for 300 ms.
+- The operator confirmed power off. The final readback showed PA7 low and zero ticks. The version 2 loaded step gave +1.47° Z for −20 ticks and settled in 279 ms within ±0.25° for 300 ms.
+
+- [Three loaded round trips](results/tilt-pa7-supervised-20261227-213605-response.json) on version 3 gave mean Z changes of +1.71° toward 1,500 ticks and −1.69° toward 1,520. The local slope is about −0.085° per tick. The starting and returned gravity directions agreed within 0.10° on all three trials. No comparable cutoff jump. PA7 ended low and the operator confirmed motor power off.
 
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
 - Verify servo supply behavior and fixture clearance with the intended load. The user has a 5 V, 1 A servo supply and no oscilloscope. OpenOCD reported approximately 3.27 V at the STM32 target powered through ST-Link. Servo supply voltage during loaded motion remains unmeasured.
-- Validate the local servo slopes and command-to-motion delays with the intended load.
+- Validate loaded pan separately. An initial tilt hold went inactive before the first attempt. Its cause is unknown. Keep UART logging continuous through startup to diagnose recurrence.
 - Combined PWM and IMU logging works over UART. Live SWD ring logging, feedback and prediction remain pending.
 
 ## Repository
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Keep the reference marks and cable slack. Prepare a supervised, bounded return step and check the loaded response in both directions before feedback. Retain the version 2 frame-boundary stop, verify the supply under load and monitor every cutoff. See the [roadmap](ROADMAP.md#december-27-restart).
+Prepare a low-gain, limited tilt-only feedback test around the measured interval, with pan fixed and the same mount. Preserve the frame-boundary stop, test the correction sign with outputs disabled and verify the loaded supply before closing the loop. See the [roadmap](ROADMAP.md#december-27-restart).

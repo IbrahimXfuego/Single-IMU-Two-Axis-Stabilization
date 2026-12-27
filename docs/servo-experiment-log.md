@@ -242,3 +242,37 @@ python3 -m src.calibration.analyze_tilt_step data/raw/tilt-pa7-step-20261227-212
 python3 -m src.calibration.compare_tilt_cutoff data/raw/tilt-pa7-step-20261227-211432.csv \
   data/raw/tilt-pa7-step-20261227-212725.csv --calibration "$cal" --plot results/tilt-pa7-cutoff-comparison-20261227.png
 ```
+
+## 2026-12-27 · Loaded tilt in both directions
+
+The STM32F103C6T6A ran version 3 of the PA7 tilt bench. Firmware SHA-256 was `a2a05821c762c21090ba7001fd7a9c3e84df8876cde7973048efaf3f42766c0d`. All three PlatformIO environments built. The bench used 6,784 bytes of flash and 160 bytes of static RAM excluding stack. With PA7 disconnected and motors off, the CP2102 bootloader identified 0x0412. The installed version 2 image matched the private backup. Version 3 readback matched the binary, and flash beyond the seven programmed pages was unchanged.
+
+The marked base was secured, pan unplugged, tilt on PA7 and the MPU-6500 attached to the tilt horn. The separate nominal 5 V, 1 A supply was switched by the operator. Voltage and current were not logged. UART ran at 115200 baud. The existing December 27 calibration was applied. Run names use `data/raw/tilt-pa7-ACTION-20261227-HHMMSS.csv` with adjacent event logs.
+
+| Time IST | Action | Outcome |
+| --- | --- | --- |
+| 213317 | roundtrip-check | PA7 disconnected. BACK rejected at idle, three pairs accepted, fourth STEP rejected and final cutoff aligned. 1,131 samples. |
+| 213431 | hold | Initial reference confirmed before power-up. 183 samples. |
+| 213506 | roundtrip | Excluded. On reconnect, status already showed zero ticks about 29 s after starting the hold. No STEP sent. The operator saw slight power-up motion and cut power. The connection gap prevents diagnosing the early stop. |
+| 213605 | supervised | Continuous capture across startup and all six changes. The operator confirmed steady startup, small moves only and motor power off afterward. PA7 low at completion. |
+
+The [complete capture](../data/raw/tilt-pa7-supervised-20261227-213605.csv) recorded 3,068 samples over 43.69 s at 70.19 Hz and 29.64–30.31 °C, without sequence gaps, irregular intervals or clipping. [MCU events](../data/raw/tilt-pa7-supervised-20261227-213605.events.txt) establish the first new PWM frame for each transition. The three pairs used continuous 3,030-tick frames and about 1.73 s per move. The final reference expired after 993 complete frames. No further motion command followed.
+
+| Pair | To 1,500 (° Z) | Back to 1,520 (° Z) | Rate onset out / back (ms) | Settling out / back (ms) | Returned gravity vs start (°) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | +1.87 | −1.65 | 25 / 39 | 368 / 269 | 0.051 |
+| 2 | +1.55 | −1.64 | 25 / 68 | 339 / 298 | 0.069 |
+| 3 | +1.70 | −1.77 | 25 / 25 | 495 / 213 | 0.095 |
+
+[Analysis](../results/tilt-pa7-supervised-20261227-213605-response.json) used each move's −0.7 to −0.1 s mean Z rate as residual bias. Integrated by trapezoids, zeroed on the preceding 0.2 s and compared with the mean at +0.8 to +1.4 s. Rate onset requires two consecutive signed samples above the larger of 1°/s and five baseline standard deviations. Settling requires ±0.25° for 300 ms. Median sustained 1° displacement times were 225 and 212 ms, distinct from rate onset. The typical sample interval was 14 ms and the longest about 26 ms. The measured difference between median rate onsets is about one sample.
+
+Mean local slopes were −0.0853 and −0.0844° per tick. These apply only to this small interval and load. Return consistency uses mean gravity vectors, without an independent absolute angle reference. Gravity changed 0.033° from the final 250 ms before cutoff to 0.3–1 s afterward. Peak absolute corrected Z rate after cutoff was 0.18°/s. No recurrence of the earlier 8.7° jump.
+
+![Three loaded round trips](../results/tilt-pa7-supervised-20261227-213605.png)
+
+Replay with the event file beside the raw CSV.
+
+```bash
+python3 -m src.calibration.analyze_tilt_roundtrip data/raw/tilt-pa7-supervised-20261227-213605.csv \
+  --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json
+```
