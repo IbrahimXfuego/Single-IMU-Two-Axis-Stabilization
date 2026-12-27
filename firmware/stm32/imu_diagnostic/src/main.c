@@ -62,6 +62,10 @@ static void send(const char *text) {
     while (*text) usart_send_blocking(USART1, *text++);
 #endif
 }
+#ifdef TILT_BENCH
+#include "tilt_bench.h"
+#endif
+
 static bool clock_high(void) {
     gpio_set(BUS, SCL);
     uint32_t start = micros();
@@ -164,7 +168,7 @@ int main(void) {
     rcc_periph_clock_enable(RCC_USART1);
 #endif
     rcc_periph_clock_enable(RCC_TIM2);
-    // PA6 and PA7 are inputs, with no TIM3 configuration.
+    // Both pins start inactive. Only tilt_bench configures TIM3 CH2.
     gpio_set_mode(GPIOA, GPIO_MODE_INPUT, GPIO_CNF_INPUT_FLOAT, GPIO6 | GPIO7);
 #ifndef IMU_SWD
     gpio_set_mode(GPIOA, GPIO_MODE_OUTPUT_2_MHZ, GPIO_CNF_OUTPUT_ALTFN_PUSHPULL, GPIO9);
@@ -181,7 +185,12 @@ int main(void) {
     usart_set_stopbits(USART1, USART_STOPBITS_1);
     usart_set_parity(USART1, USART_PARITY_NONE);
     usart_set_flow_control(USART1, USART_FLOWCONTROL_NONE);
+#ifdef TILT_BENCH
+    usart_set_mode(USART1, USART_MODE_TX_RX);
+    tilt_init();
+#else
     usart_set_mode(USART1, USART_MODE_TX);
+#endif
     usart_enable(USART1);
 #endif
     uint32_t sequence = 0;
@@ -198,6 +207,9 @@ int main(void) {
         imu_ready = 1;
 #endif
         send("# stream=mpu6500_raw_v1\n");
+#ifdef TILT_BENCH
+        send("# firmware=tilt_bench_v1 pin=PA7 state=off\n");
+#endif
         uint32_t last_sample = micros();
         unsigned errors = 0;
         while (errors < 3) {
@@ -229,6 +241,9 @@ int main(void) {
                         word(bytes+10), word(bytes+12), word(bytes+6));
                     send(line);
 #endif
+#ifdef TILT_BENCH
+                    tilt_service(sample - last_sample);
+#endif
                     last_sample = sample;
                     errors = 0;
                 }
@@ -239,6 +254,9 @@ int main(void) {
                 imu_errors++;
 #endif
             }
+#ifdef TILT_BENCH
+            if (errors || micros() - last_sample > 50000) tilt_fault();
+#endif
             while (micros() - poll < 1000) {}
         }
     }

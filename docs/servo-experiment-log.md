@@ -162,3 +162,34 @@ python3 -m src.calibration.manual_tilt data/raw/imu-tilt-horn-manual-20261227-20
   --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json \
   --start 16 20 --hold 27.2 28.2 --end 32 36
 ```
+
+## 2026-12-27 · First loaded PA7 tilt step
+
+The operator selected CP2102 only. STM32 serial bootloader v2.2 reported ID 0x0412. The first 4,664 bytes of a private 32 KiB backup matched the UART diagnostic. Programmed and verified the first seven 1 KiB pages as needed for the [tilt bench build](../firmware/stm32/imu_diagnostic/README.md#pa7-tilt-bench). Readback matched the 6,680-byte application and all bytes outside those pages were unchanged. Binary SHA-256 was `396b3adfd1df41d299c483e14d8501fc18adda74af5a5e2096f991cf9d6978e8`. The build uses 156 bytes of static RAM excluding stack. No backup or private media belongs in Git.
+
+The JX PDI-6225MG-300 carried the horn-mounted MPU-6500 with the base secured, pan unplugged and a separate nominal 5 V, 1 A servo supply sharing ground. Supply voltage and current under load were not instrumented. CP2102 at 115200 baud provided commands and data. Files use `data/raw/tilt-pa7-ACTION-20261227-HHMMSS.csv` and matching `.events.txt` names. Completed runs have summaries under `results/`.
+
+| Time IST | Action | Observation |
+| --- | --- | --- |
+| 211116 | inspect | Booted with zero output, 74 samples. |
+| 211130 | disconnected-check | PA7 lead disconnected. Step rejected at idle, then hold and step accepted. Output timed out after 3.006 s. 456 samples, no sequence gaps. |
+| 211222 | hold | Verified 1,520 ticks before the user switched on power. The user reported a substantial startup rotation and a steady hold. |
+| 211256 | step | Rejected recording. Header only, no events. The host opened partway through a UART packet and aborted before sending STEP. It sent STOP. The user switched off. The logger now discards the initial fragment through LF. |
+| 211345 | inspect | Confirmed zero ticks. Mean gravity direction was about a quarter turn from the initial pose. There is no timed startup trace. |
+| 211401 | hold | Reestablished 1,520 ticks. User powered tilt and confirmed it was steady. |
+| 211432 | step | [Raw samples](../data/raw/tilt-pa7-step-20261227-211432.csv), [events](../data/raw/tilt-pa7-step-20261227-211432.events.txt), [response](../results/tilt-pa7-step-20261227-211432-response.json) and [plot](../results/tilt-pa7-step-20261227-211432.png). Final status confirmed zero ticks. Operator instructed to cut power. |
+
+The single loaded change was 1,520 → 1,500 ticks at TIM2 time 217,502,158 µs. The IMU gave 343 samples at 69.87 Hz without gaps, irregular intervals or clipping. The nearest samples were 14.70 ms before and 9.59 ms after the update. MCU timing includes sensor filtering and polling. UART event reporting lengthens the surrounding sample interval. Treat timing as approximate.
+
+Applied the December 27 calibration, removed each channel's mean rate over −1.2 to −0.1 s, integrated with trapezoids and zeroed over the last 0.2 s before the step. Mean angles over 0.75–2.75 s were (+0.130, +0.023, +1.663)° XYZ. Mean specific-force direction changed 1.732°. Decreasing the pulse gave positive Z, about −0.083° per tick locally. The hand-lean axis does not represent this joint. Do not infer a physical right/left label or a repeatable gain yet.
+
+- Sustained Z rate began at 67 ms using two consecutive samples above the larger of 1°/s and five baseline standard deviations. One isolated earlier crossing failed persistence. Peak Z rate was 7.82°/s. The 1° displacement threshold held for 100 ms was first crossed at 210 ms. These onset definitions differ.
+- First entry maintained for 0.30 s was 167 ms within ±1° and 295 ms within ±0.25°. The tighter band is more informative for this small step.
+- PWM stopped at +3.009 s. The operator saw no movement after the tiny step. Comparing the final 250 ms before cutoff to the available data starting 300 ms after cutoff, the IMU indicated another +8.695° Z with gravity direction changing 8.687° and peak absolute rate 68.1°/s. Both channels share the same sensor. These data cannot distinguish horn, mount or base movement or establish the cause. Exclude this interval from commanded response. Check independent marks and support against loss of torque before any further powered test.
+
+Replay from the repository root with the matching event file beside the CSV.
+
+```bash
+python3 -m src.calibration.analyze_tilt_step data/raw/tilt-pa7-step-20261227-211432.csv \
+  --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json
+```

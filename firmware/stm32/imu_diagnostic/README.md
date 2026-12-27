@@ -1,6 +1,6 @@
 # STM32 remounted IMU diagnostic
 
-Separate PlatformIO project for the STM32F103C6T6A. Uses libopencm3, nominal 8 MHz HSI and TIM2 microsecond timestamps. PA6/PA7 are floating inputs; TIM3 is unused. Keep external servo power off.
+Separate PlatformIO project for the STM32F103C6T6A. Uses libopencm3, nominal 8 MHz HSI and TIM2 microsecond timestamps. In the two diagnostic builds PA6 and PA7 are floating inputs and TIM3 is unused. The optional tilt_bench environment below drives PA7. Keep external servo power off.
 
 Wiring: MPU-6500 breakout 3.3 V, common ground, PB6 SCL, PB7 SDA. Open-drain GPIO I2C requires pull-ups to 3.3 V (verify breakout pull-ups). Address 0x68 only; requires WHO_AM_I 0x70. USART1 TX PA9 to 3.3 V USB-UART adapter RX, common ground; leave adapter VCC and TX disconnected. ST-Link is for SWD programming. Keep BOOT0 low for normal execution.
 
@@ -44,3 +44,25 @@ python -m src.calibration.analyze $csv --calibration $cal --origin measured | Se
 ```
 
 The logger uses the `imu_swd` ELF symbol addresses, so flash the corresponding image before capture. OpenOCD communicates via local Tcl port 6671. A failed/partial recording stays on disk and must be excluded from completed runs. Sustained live SRAM-read throughput, sensor communication, and timing remain hardware checks.
+
+## PA7 tilt bench
+
+The explicit `tilt_bench` environment adds USART1 RX on PA10 and TIM3 channel 2 on PA7. PA6 remains an input. Use regulated board power, common ground, CP2102 RXD to PA9 and 3.3 V logic TXD to PA10. Avoid competing power sources. Keep pan unplugged and servo power off for programming. With BOOT1 low, set BOOT0 high and reset for serial programming. Return BOOT0 low and reset for normal operation.
+
+Build with `pio run -d firmware/stm32/imu_diagnostic -e tilt_bench`. Use the corresponding binary and a serial uploader with readback verification. The application uses 115200 8N1. Bootloader communication uses 115200 8E1 here.
+
+**Do not rely on pulse cutoff to hold position.** The loaded trial showed a further 8.7° of IMU rotation after cutoff. Support the mechanism so it cannot fall if the servo loses torque. Resolve the unexpected change before another powered test. The separate supply switch removes motor power. Firmware cannot disconnect that supply.
+
+- At startup CCR2 is zero. Commands are ASCII with LF only. The default host action `inspect` sends `!INFO` and expects zero ticks. `disconnected-check` actively generates pulses and requires the PA7 servo lead removed.
+- After 25 good samples, `!HOLD` selects 1,520 ticks for at most about 60 s. The host `hold` action ends while this signal is still active. A separate `!STEP` request is accepted only after at least 1 s at hold. It selects 1,500 ticks for about 3 s, then sets zero. The frame is 3,030 nominal microseconds. There is no automatic return move.
+- `!STOP`, sensor faults and invalid complete commands disable pulses. The watchdog starts on the first hold. After a stall the MCU may reset. Neither a reset nor cutting PWM guarantees a stationary load.
+- For hold and step, `update_us` estimates the first changed frame start from TIM2 time minus TIM3 phase at the update event. The firmware checks the PA7 input level early in the high interval and shortly after the compare. It cannot independently verify the oscillator, pulse width or signal voltage at the servo. For a stop, the timestamp follows the forced update. `now_us` is report time.
+
+A read-only status check with a new output filename from the repository root uses
+
+```bash
+python3 -m src.calibration.tilt_bench /dev/ttyUSB0 data/raw/tilt-status-NEW.csv \
+  --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json
+```
+
+The logger keeps a sibling `.events.txt` file. Inspect and step recordings have different event sequences. Replay only a complete single-step pair with the procedure in the [experiment log](../../../docs/servo-experiment-log.md).
