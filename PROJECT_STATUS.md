@@ -31,14 +31,20 @@
 
 - [Three loaded round trips](results/tilt-pa7-supervised-20261227-213605-response.json) on version 3 gave mean Z changes of +1.71° toward 1,500 ticks and −1.69° toward 1,520. The local slope is about −0.085° per tick. The starting and returned gravity directions agreed within 0.10° on all three trials. No comparable cutoff jump. PA7 ended low and the operator confirmed motor power off.
 
+## First powered tilt feedback
+
+- Verified the [tilt_loop v1](firmware/stm32/imu_diagnostic/TILT_LOOP.md) image via CP2102. The disconnected sign test kept output off. A host timeout and a fault during card removal excluded two attempts. See the [experiment log](docs/servo-experiment-log.md#2026-12-27--tilt-controller-bring-up-and-interrupted-baseline).
+- [First complete pair](results/tilt-loop-comparison-20261227.png) with a two-layer paper strip. Sensor Z hold error over seconds 24–33 was 0.752° RMS fixed and 0.350° RMS with feedback. The controller briefly reached 1,500 ticks, then held 1,508. Both captures ended at zero ticks and PA7 low. The operator confirmed a steady rig and motor power off.
+- The sensor measures payload orientation relative to each starting pose. Manual insertion, cross-axis movement and unknown base tilt limit this comparison. The roughly 53% lower hold RMS is a single observation.
+
 ## Pending
 - The user identified the first servo as JX PDI-6225MG-300. Published travel figures conflict, and the bench supply, control signal and mechanical bounds still need verification. See the [bench procedure](docs/single-servo-characterization.md).
 - Verify servo supply behavior and fixture clearance with the intended load. The user has a 5 V, 1 A servo supply and no oscilloscope. OpenOCD reported approximately 3.27 V at the STM32 target powered through ST-Link. Servo supply voltage during loaded motion remains unmeasured.
 - Validate loaded pan separately. An initial tilt hold went inactive before the first attempt. Its cause is unknown. Keep UART logging continuous through startup to diagnose recurrence.
-- Combined PWM and IMU logging works over UART. Live SWD ring logging, feedback and prediction remain pending.
+- Combined PWM and IMU logging works over UART. Live SWD ring logging, repeatability of tilt feedback and prediction remain pending.
 
 ## Repository
 - The private [GitHub repository](https://github.com/IbrahimXfuego/stabilization) uses `main`. The project import builds on the original repository commit `b2ad2a9`.
 
 ## Next task
-Prepare a low-gain, limited tilt-only feedback test around the measured interval, with pan fixed and the same mount. Preserve the frame-boundary stop, test the correction sign with outputs disabled and verify the loaded supply before closing the loop. See the [roadmap](ROADMAP.md#december-27-restart).
+Repeat the folded-paper comparison twice with the same gain and bounds, alternating run order. Mark the paper insertion depth and leave it in until external power is off. Compare three paired holds before tuning. Keep pan unplugged and verify the loaded supply before expanding the tests. See the [roadmap](ROADMAP.md#december-27-restart).

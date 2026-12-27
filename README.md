@@ -2,7 +2,7 @@
 
 New, independent project seed. The previous Visual Tracking project is not part of this project. The only inherited material is the existing MPU-6500 calibration, its measurement evidence, associated ESP8266 acquisition firmware and Python tooling.
 
-**Current milestone: prepare limited tilt feedback using the [measured loaded round trips](results/tilt-pa7-supervised-20261227-213605.png).**
+**First powered tilt comparison complete.** The [folded-paper trial](results/tilt-loop-comparison-20261227.png) gave 0.752° fixed versus 0.350° feedback RMS error during the hold. Repeat twice more to check consistency. See the [controller procedure](firmware/stm32/imu_diagnostic/TILT_LOOP.md).
 
 Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md) before proceeding. The [calibration summary](docs/calibration/summary.md) explains the measured values. The [original experiment log](EXPERIMENT_LOG.md) records their provenance.
 
@@ -16,7 +16,7 @@ The [STM32 IMU diagnostic](firmware/stm32/imu_diagnostic/README.md) provides ser
 
 - Python dependencies: `python -m pip install -r requirements.txt`.
 - Software-only tests: `python -m unittest discover -s tests -v`.
-- Existing PlatformIO environments: `i2c_scanner` and `imu_stream` (NodeMCU ESP8266, not STM32). These are preserved for calibration reproduction. No new servo firmware is supplied.
+- Existing PlatformIO environments: `i2c_scanner` and `imu_stream` (NodeMCU ESP8266, not STM32). These are preserved for calibration reproduction.
 - Historical wiring: `hardware/phase1_bom.md`. Historical sensor procedure: `docs/calibration/phase1.md`.
 - Canonical calibration constants: `data/processed/imu-full-20261215-234125.json`.
 - Raw captures (including excluded/unaccepted calibration attempts), fitted parameters, original diagnostic JSON and plots are preserved and deliberately not gitignored. Do not alter raw captures. Check the experiment log and fit report to distinguish accepted from rejected runs.

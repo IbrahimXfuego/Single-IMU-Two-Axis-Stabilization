@@ -276,3 +276,40 @@ Replay with the event file beside the raw CSV.
 python3 -m src.calibration.analyze_tilt_roundtrip data/raw/tilt-pa7-supervised-20261227-213605.csv \
   --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json
 ```
+
+## 2026-12-27 · Tilt controller bring-up and interrupted baseline
+
+Built the [tilt_loop v1 image](../firmware/stm32/imu_diagnostic/TILT_LOOP.md) in PlatformIO for STM32F103C6T6A. Flash use was 9,380 bytes and static RAM was 196 bytes, excluding stack. Programmed through CP2102 with servo power off and PA7 disconnected. Verified the binary by serial bootloader readback. The binary SHA-256 was `80a280b33aea5b965f87da6450c555fd1278165edbebcf1383972ff6875668b2`. Flash outside the first ten 1 KiB pages was unchanged. Booted with BOOT0 low. The single MPU-6500 remained mounted on the tilt horn. All loop captures use the [December 27 calibration](../data/processed/imu-tilt-horn-calibration-candidate-20261227.json) and a local stationary reference.
+
+- [Disconnected sign test](../results/tilt-loop-shadow-20261227-223234-control.json) at 60.84 Hz overall. The estimated Z excursion was −12.15° to +19.42°. The controller requested 1,500 ticks on negative tilt and 1,520 on positive tilt. Applied ticks and sampled PA7 were zero throughout. The timer ended during motion. This checks direction only.
+- Reconnected tilt alone on PA7. Pan remained unplugged. Both servos are JX PDI-6225MG-300. The external supply is rated 5 V, 1 A. Voltage and current under load were not measured.
+- [22:37:03](../results/tilt-loop-fixed-20261227-223703.json) timed out at the host's 50 s confirmation gate. Only idle and 1,510-tick reference samples were recorded. The empty device event log contains no acknowledgement. The operator switched off before retrying.
+- [22:39:17](../results/tilt-loop-fixed-20261227-223917.json) held 1,510 ticks. The card produced roughly −3.5° at 14–20 s after mode 4 began. The last recorded Z rate was +42.3°/s before [a generic fault](../data/raw/tilt-loop-fixed-20261227-223917.events.txt) at about 25.35 s. The operator reported removing the card and saw no obvious servo motion. The triggering sample was not logged, so the exact fault is unknown. A separate UART check showed idle, zero ticks and PA7 low for 32 samples. Neither interrupted recording qualifies as a comparison run. Retain the existing safety thresholds and remove the spacer only with motor power off.
+
+## 2026-12-27 · First powered tilt feedback pair
+
+Used the same upright rig, LED toward the operator, separate motor supply and PC-connected CP2102. A strip of paper folded once replaced the card under the left edge. The opposite edge stayed down. The operator left the paper in place until motor power was off. The fixed run came first. The nine-second window was selected from the fixed run before starting feedback. Time zero is the first sample after stationary zeroing. Both controllers used the same starting command of 1,510 ticks. Each measured error is relative to its own startup pose.
+
+| Trial | Overall Hz | Timed samples | Hold RMS | Hold peak | Peak including insertion | Hold PWM |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Fixed](../results/tilt-loop-fixed-20261227-224207-control.json) | 57.99 | 1,954 | 0.752° | 0.798° | 3.026° | 1,510 |
+| [Feedback](../results/tilt-loop-feedback-20261227-224335-control.json) | 58.14 | 1,948 | 0.350° | 0.412° | 2.647° | 1,508 |
+
+[Measured angle and command traces](../results/tilt-loop-comparison-20261227.png). The hold RMS over 24–33 s was about 53% lower with feedback in this pair. The filtered estimate settled near −0.35° versus −0.75° with fixed PWM. The controller made 20 single-tick changes and briefly reached the 1,500-tick floor. Both runs completed their timers with zero sequence gaps, irregular intervals or clipped counts. Both returned to idle at zero ticks and PA7 sampled low. The operator confirmed steady feedback and motor power off.
+
+The accelerometer's full three-dimensional gravity separation between the initial and held poses was 0.845° fixed versus 0.611° feedback. This includes off-axis rotation. The controlled angle uses only sensor Z. The insertion transients occurred at different times and the base angle was not measured independently. Variations in the input, friction and servo deadband can affect the comparison. Two additional pairs are needed before assessing repeatability. Motor voltage and current under load remain unknown.
+
+### Reproduce the comparison
+
+Run from the repository root with the dependencies in requirements.txt.
+
+```bash
+cal=data/processed/imu-tilt-horn-calibration-candidate-20261227.json
+fixed=data/raw/tilt-loop-fixed-20261227-224207.csv
+feedback=data/raw/tilt-loop-feedback-20261227-224335.csv
+for capture in "$fixed" "$feedback"; do
+  python3 -m src.calibration.analyze_tilt_loop "$capture" --calibration "$cal" --hold 24 33
+done
+python3 -m src.calibration.compare_tilt_loop "$fixed" "$feedback" --calibration "$cal" \
+  --hold 24 33 --output results/tilt-loop-comparison-20261227.png
+```

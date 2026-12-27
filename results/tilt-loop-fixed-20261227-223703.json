@@ -1,0 +1,72 @@
+{
+  "origin": "measured",
+  "sensor_model": "MPU-6500",
+  "sample_count": 3030,
+  "duration_s": 50.760405,
+  "observed_sample_rate_hz": 59.672494732853295,
+  "interval_us": {
+    "mean": 16758.13965004952,
+    "std": 136.32663143561828,
+    "variance": 18584.95043858291,
+    "peak_to_peak": 4716,
+    "min": 15707,
+    "median": 16771,
+    "max": 20423
+  },
+  "sequence_gaps": 0,
+  "irregular_intervals": 0,
+  "clipped_counts": {
+    "accel_x_counts": 0,
+    "accel_y_counts": 0,
+    "accel_z_counts": 0,
+    "gyro_x_counts": 0,
+    "gyro_y_counts": 0,
+    "gyro_z_counts": 0
+  },
+  "raw_gyro_deg_s": {
+    "x": {
+      "mean": 1.3696142896732422,
+      "std": 0.112145078412914,
+      "variance": 0.01257651861223863,
+      "peak_to_peak": 0.8625954198473282
+    },
+    "y": {
+      "mean": 1.3820975990728843,
+      "std": 0.2303320542154812,
+      "variance": 0.053052855199123373,
+      "peak_to_peak": 1.9770992366412212
+    },
+    "z": {
+      "mean": 0.18306250472375482,
+      "std": 0.23802274948753324,
+      "variance": 0.056654829273605004,
+      "peak_to_peak": 6.824427480916031
+    }
+  },
+  "raw_specific_force_norm_m_s2": 9.869247210996948,
+  "temperature_c": {
+    "min": 29.73094318147782,
+    "max": 30.368916045167282
+  },
+  "corrected_gyro_deg_s": {
+    "x": {
+      "mean": 0.10843447466869667,
+      "std": 0.112145078412914,
+      "variance": 0.01257651861223863,
+      "peak_to_peak": 0.8625954198473282
+    },
+    "y": {
+      "mean": -0.1520370926254086,
+      "std": 0.2303320542154812,
+      "variance": 0.053052855199123373,
+      "peak_to_peak": 1.9770992366412212
+    },
+    "z": {
+      "mean": -0.10442360618693655,
+      "std": 0.23802274948753324,
+      "variance": 0.056654829273605004,
+      "peak_to_peak": 6.824427480916031
+    }
+  },
+  "corrected_specific_force_norm_m_s2": 9.795405492899397
+}

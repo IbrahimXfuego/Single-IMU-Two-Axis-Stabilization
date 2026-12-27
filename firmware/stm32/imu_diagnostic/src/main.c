@@ -168,7 +168,7 @@ int main(void) {
     rcc_periph_clock_enable(RCC_USART1);
 #endif
     rcc_periph_clock_enable(RCC_TIM2);
-    // Both pins start inactive. Only tilt_bench configures TIM3 CH2.
+    // Both pins start inactive. Only the tilt images configure TIM3 CH2.
     gpio_set_mode(GPIOA, GPIO_MODE_INPUT, GPIO_CNF_INPUT_FLOAT, GPIO6 | GPIO7);
 #ifndef IMU_SWD
     gpio_set_mode(GPIOA, GPIO_MODE_OUTPUT_2_MHZ, GPIO_CNF_OUTPUT_ALTFN_PUSHPULL, GPIO9);
@@ -207,7 +207,9 @@ int main(void) {
         imu_ready = 1;
 #endif
         send("# stream=mpu6500_raw_v1\n");
-#ifdef TILT_BENCH
+#ifdef TILT_LOOP
+        send("# firmware=tilt_loop_v1 pin=PA7 state=off\n");
+#elif defined(TILT_BENCH)
         send("# firmware=tilt_bench_v3 pin=PA7 state=off\n");
 #endif
         uint32_t last_sample = micros();
@@ -234,6 +236,11 @@ int main(void) {
 #ifdef IMU_SWD
                     publish(index, sample, bytes);
 #else
+#ifdef TILT_LOOP
+                    loop_sample(index, sample, sample - last_sample, word(bytes), word(bytes+2),
+                                word(bytes+4), word(bytes+8), word(bytes+10), word(bytes+12),
+                                word(bytes+6));
+#else
                     char line[96];
                     snprintf(line, sizeof line, "%lu,%lu,%d,%d,%d,%d,%d,%d,%d,112\n",
                         (unsigned long)index, (unsigned long)sample,
@@ -241,7 +248,8 @@ int main(void) {
                         word(bytes+10), word(bytes+12), word(bytes+6));
                     send(line);
 #endif
-#ifdef TILT_BENCH
+#endif
+#if defined(TILT_BENCH) && !defined(TILT_LOOP)
                     tilt_service(sample - last_sample);
 #endif
                     last_sample = sample;

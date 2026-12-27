@@ -4,10 +4,14 @@
 #include <string.h>
 
 enum { FRAME = 3030, HOLD = 1520, STEP = 1500 };
-enum command { NONE, INFO, START_HOLD, SINGLE_STEP, RETURN_HOLD, STOP };
+enum command { NONE, INFO, START_HOLD, SINGLE_STEP, RETURN_HOLD, STOP,
+               CENTER, DRY_RUN, FIXED_RUN, CLOSED_RUN };
 static volatile enum command pending;
 static volatile unsigned used;
-static unsigned active_ticks, good_samples, steps;
+static unsigned active_ticks, good_samples;
+#ifndef TILT_LOOP
+static unsigned steps;
+#endif
 static uint32_t applied_us;
 
 // A single mailbox prevents queued moves. Reject partial, malformed or
@@ -29,9 +33,16 @@ void usart1_isr(void) {
         enum command cmd = STOP;
         if (used == sizeof line) {
             if (!memcmp(line, "!INFO", 5)) cmd = INFO;
+#ifdef TILT_LOOP
+            if (!memcmp(line, "!CENT", 5)) cmd = CENTER;
+            if (!memcmp(line, "!TEST", 5)) cmd = DRY_RUN;
+            if (!memcmp(line, "!FIXD", 5)) cmd = FIXED_RUN;
+            if (!memcmp(line, "!LOOP", 5)) cmd = CLOSED_RUN;
+#else
             if (!memcmp(line, "!HOLD", 5)) cmd = START_HOLD;
             if (!memcmp(line, "!STEP", 5)) cmd = SINGLE_STEP;
             if (!memcmp(line, "!BACK", 5)) cmd = RETURN_HOLD;
+#endif
         }
         pending = pending == NONE ? cmd : STOP;
         used = 0;
@@ -59,6 +70,7 @@ static void tilt_init(void) {
     usart_enable_rx_interrupt(USART1);
 }
 
+#ifndef TILT_LOOP
 static void tilt_report(const char *event) {
     char line[128];
     snprintf(line, sizeof line, "# tilt=%s ticks=%u update_us=%lu now_us=%lu ready=%u v=3 pa7=%u\n",
@@ -66,6 +78,8 @@ static void tilt_report(const char *event) {
         good_samples >= 25, gpio_get(GPIOA, GPIO7) != 0);
     send(line);
 }
+
+#endif
 
 // Stage every change, including zero, for a natural frame boundary.
 // Forcing UG on a running channel can truncate a high pulse.
@@ -87,6 +101,22 @@ static void tilt_off(void) {
     tilt_commit(0);
 }
 
+static enum command take_command(void) {
+    nvic_disable_irq(NVIC_USART1_IRQ);
+    // Discard unfinished packets after a full sample period, including a
+    // gap that wrapped the 16-bit microsecond counter in the RX interrupt.
+    static bool partial;
+    if (partial && used) used = 0;
+    partial = used != 0;
+    enum command cmd = pending;
+    pending = NONE;
+    nvic_enable_irq(NVIC_USART1_IRQ);
+    return cmd;
+}
+
+#ifdef TILT_LOOP
+#include "tilt_loop.h"
+#else
 static void tilt_fault(void) {
     good_samples = 0;
     pending = NONE;
@@ -115,15 +145,7 @@ static void tilt_service(uint32_t interval_us) {
         return;
     }
     if (good_samples < 25) good_samples++;
-    nvic_disable_irq(NVIC_USART1_IRQ);
-    // Discard unfinished packets after a full sample period, including a
-    // gap that wrapped the 16-bit microsecond counter in the RX interrupt.
-    static bool partial;
-    if (partial && used) used = 0;
-    partial = used != 0;
-    enum command cmd = pending;
-    pending = NONE;
-    nvic_enable_irq(NVIC_USART1_IRQ);
+    enum command cmd = take_command();
     iwdg_reset();
     uint32_t age = micros() - applied_us;
     // Only the initial reference gets a long window for manual power-up.
@@ -149,3 +171,4 @@ static void tilt_service(uint32_t interval_us) {
         tilt_report("rejected");
     }
 }
+#endif

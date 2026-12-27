@@ -6,7 +6,8 @@
 2. Completed a disconnected PA7 check and one pan-fixed loaded tilt step. The loaded step was predominantly **sensor Z**, unlike the earlier hand tilt. A 20-tick decrease gave +1.66° Z in this trial. An unpowered repeat facing the IMU like a clock face also isolated Z, with about −18.8° outbound and +18.7° back.
 3. Fixed pulse truncation on shutdown. [The marked version 2 repeat](results/tilt-pa7-cutoff-comparison-20261227.json) showed no comparable jump. Check for recurrence on each trial, retain support in case of torque loss and verify the supply under load.
 4. Completed [three two-way trials](results/tilt-pa7-supervised-20261227-213605.png). The measured local slope is approximately −0.085° per tick on Z between 1,500 and 1,520 ticks.
-5. Prepare a bounded, rate-limited tilt loop with pan fixed. First test the correction sign without driving the servo. Retain fault shutdown, continuous logging and mechanical support. Verify supply behavior under load before closed-loop operation.
+5. Built and flashed the [limited tilt loop](firmware/stm32/imu_diagnostic/TILT_LOOP.md). Verified correction sign with outputs disabled. Completed [one fixed/feedback pair](results/tilt-loop-comparison-20261227.png) on the existing 5 V, 1 A supply without a meter. Loaded voltage remains unknown.
+6. Next, repeat the same folded-paper pair twice, alternating order. Use the same edge, insertion depth, starting pose and 24–33 s hold window. Record saturation and peak error as well as median hold RMS. Remove paper only after motor power is off. Keep the current limits and verify the supply before increasing travel, gain or load.
 
 ## December 20 demo plan (historical, IST)
 
@@ -44,7 +45,8 @@ If STM32 acquisition blocks progress tonight, use the known ESP8266 streamer to 
 - [ ] Validate pan response with the intended assembly load.
 - [ ] Analyze the measurements and validate a candidate actuator model.
 - [x] Build the STM32F103C6T6A IMU-only acquisition firmware and verify UART capture.
-- [ ] Establish conventional single-axis stabilization baseline.
+- [x] Run the first supervised fixed versus feedback tilt comparison.
+- [ ] Establish repeatability across three matched pairs.
 - [x] Measure the local standalone tilt response and marker-to-motion timing.
 - [x] Measure local loaded tilt response in both directions.
 - [ ] Evaluate dual-axis integration after tilt feedback and loaded pan tests.

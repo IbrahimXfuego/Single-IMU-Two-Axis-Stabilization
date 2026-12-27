@@ -1,6 +1,6 @@
 # STM32 remounted IMU diagnostic
 
-Separate PlatformIO project for the STM32F103C6T6A. Uses libopencm3, nominal 8 MHz HSI and TIM2 microsecond timestamps. In the two diagnostic builds PA6 and PA7 are floating inputs and TIM3 is unused. The optional tilt_bench environment below drives PA7. Keep external servo power off.
+Separate PlatformIO project for the STM32F103C6T6A. Uses libopencm3, nominal 8 MHz HSI and TIM2 microsecond timestamps. In the two diagnostic builds PA6 and PA7 are floating inputs and TIM3 is unused. Both the optional tilt_bench environment below and the separate [tilt_loop controller](TILT_LOOP.md) can drive PA7. The controller needs a two-way UART connection, including adapter TX to PA10. Keep external servo power off.
 
 Wiring: MPU-6500 breakout 3.3 V, common ground, PB6 SCL, PB7 SDA. Open-drain GPIO I2C requires pull-ups to 3.3 V (verify breakout pull-ups). Address 0x68 only; requires WHO_AM_I 0x70. USART1 TX PA9 to 3.3 V USB-UART adapter RX, common ground; leave adapter VCC and TX disconnected. ST-Link is for SWD programming. Keep BOOT0 low for normal execution.
 

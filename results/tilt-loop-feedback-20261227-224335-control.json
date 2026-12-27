@@ -1,0 +1,51 @@
+{
+  "capture": "data/raw/tilt-loop-feedback-20261227-224335.csv",
+  "mode": 5,
+  "samples": 1948,
+  "duration_s": 34.393612,
+  "angle_deg": [
+    -2.647,
+    0.032
+  ],
+  "requested_ticks": [
+    1500,
+    1510
+  ],
+  "active_ticks": [
+    1500,
+    1510
+  ],
+  "correction_updates": 20,
+  "final_active_ticks": 0,
+  "initial": {
+    "window_s": [
+      0,
+      2
+    ],
+    "mean_deg": -0.009773913043478261,
+    "rms_deg": 0.018597802581745114,
+    "peak_deg": 0.036,
+    "mean_ticks": 1510,
+    "force_m_s2": [
+      8.611039600297623,
+      -4.676389595321507,
+      -0.05527562782589372
+    ]
+  },
+  "hold": {
+    "window_s": [
+      24.0,
+      33.0
+    ],
+    "mean_deg": -0.3494980392156863,
+    "rms_deg": 0.34971438766681656,
+    "peak_deg": 0.412,
+    "mean_ticks": 1508,
+    "force_m_s2": [
+      8.639366846547327,
+      -4.626767574594255,
+      0.03218390173940998
+    ]
+  },
+  "gravity_separation_deg": 0.6107596593794813
+}

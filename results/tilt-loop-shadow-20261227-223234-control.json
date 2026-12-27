@@ -1,0 +1,20 @@
+{
+  "capture": "data/raw/tilt-loop-shadow-20261227-223234.csv",
+  "mode": 3,
+  "samples": 2089,
+  "duration_s": 34.385195,
+  "angle_deg": [
+    -12.15,
+    19.418
+  ],
+  "requested_ticks": [
+    1500,
+    1520
+  ],
+  "active_ticks": [
+    0,
+    0
+  ],
+  "correction_updates": 0,
+  "final_active_ticks": 0
+}
