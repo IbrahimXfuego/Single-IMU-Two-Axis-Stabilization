@@ -2,7 +2,7 @@
 
 New, independent project seed. The previous Visual Tracking project is not part of this project. The only inherited material is the existing MPU-6500 calibration, its measurement evidence, associated ESP8266 acquisition firmware and Python tooling.
 
-**Current milestone: verify the remounted IMU and measure one loaded open-loop tilt step.**
+**Current milestone: measure one loaded open-loop tilt step with pan fixed.**
 
 Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md) before proceeding. The [calibration summary](docs/calibration/summary.md) explains the measured values. The [original experiment log](EXPERIMENT_LOG.md) records their provenance.
 

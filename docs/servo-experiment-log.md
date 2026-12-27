@@ -144,3 +144,21 @@ Analyzed the private 21.7 s clip using 648 decoded video frames with typical spa
 - Run `20261227-204358` captured 1,058 samples over 15.059 s at 70.19 Hz, with zero gaps, irregular intervals or clipping. With the December 25 candidate, corrected gyro means were (−0.20220, +0.16810, +0.23383) °/s. Mean corrected specific force was 9.9108 m/s² at 29.72–30.44 °C. The raw data and report are `data/raw/imu-tilt-horn-stationary-20261227-204358.csv` and `results/imu-tilt-horn-stationary-20261227-204358.json`.
 - Repeat run `20261227-204448` also recorded 1,058 samples at 70.19 Hz, with no gaps, irregular intervals or clipping. Corrected gyro means with the December 25 candidate were (−0.20472, +0.15781, +0.23847) °/s and mean specific force was 9.9104 m/s², at 29.78–30.49 °C.
 - Fitted a [current-mount gyro-bias candidate](../data/processed/imu-tilt-horn-calibration-candidate-20261227.json) from `204358` alone, preserving the canonical accelerometer terms and both earlier calibration files. Replaying the independent `204448` recording gave residual means (−0.00252, −0.01030, +0.00464) °/s. Use the [validation report](../results/imu-tilt-horn-stationary-20261227-204448-refit-check.json) as the reference for this mount and temperature. Bias outside these conditions remains unverified.
+
+## 2026-12-27 · Manual rightward tilt and return
+
+The MPU-6500 stayed on the tilt horn. The STM32F103C6T6A continued streaming the IMU diagnostic over CP2102 at 115200 baud, with no new firmware or motor commands. The operator was instructed to keep both motors unplugged, grip the lower casing and lean the whole assembly. They confirmed the top moved right first when facing the tilt horn screw. That direction defines positive for this trial.
+
+- [Lead-in](../data/raw/imu-tilt-horn-manual-20261227-205347.csv) before the movement cue recorded 1,978 samples at 70.32 Hz with [no gaps or clipping](../results/imu-tilt-horn-manual-20261227-205347.json). No deliberate tilt was visible. Excluded from the axis fit.
+- [Movement capture](../data/raw/imu-tilt-horn-manual-20261227-205426.csv) recorded 3,169 samples over 45.159 s at 70.15 Hz, 29.84–30.66 °C, with [no gaps, irregular intervals or clipping](../results/imu-tilt-horn-manual-20261227-205426.json).
+- Used the December 27 candidate and removed the initial mean residual rate. Integrated each gyro channel by trapezoids over STM32 intervals. Averaged integrated angles over the initial, tilted and final windows selected from the trace. Normalized the outbound vector minus the return vector to estimate the common axis. The two directions were within 0.8° of opposite.
+- [Replay result](../results/imu-tilt-horn-manual-20261227-205426-axis.json) gives right-positive sensor XYZ (−0.934, +0.358, −0.016). Projecting onto this direction gives +17.09° outbound, −17.40° back and −0.31° final offset. Mean specific-force directions changed by 17.35° outbound and 16.92° back, ending 0.50° from the initial direction. Alternate windows of 14–20, 27.4–28 and 32–34 s give +17.20° outbound.
+- This is one hand movement with a nominal 15° target. The two channels share the same IMU. Gravity constrains inclination only. The fitted direction may include off-axis hand movement. A pan-fixed powered step must independently establish joint alignment and the sign of a pulse change before feedback.
+
+Replay from the repository root with times in seconds from the first MCU sample.
+
+```bash
+python3 -m src.calibration.manual_tilt data/raw/imu-tilt-horn-manual-20261227-205426.csv \
+  --calibration data/processed/imu-tilt-horn-calibration-candidate-20261227.json \
+  --start 16 20 --hold 27.2 28.2 --end 32 36
+```

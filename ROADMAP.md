@@ -2,7 +2,7 @@
 
 ## December 27 restart
 
-1. Verify a stationary capture on the current tilt-horn mount and recheck the signed tilt axis if the board orientation changed. Use the saved bench gyro bias as a candidate and retain the original calibration.
+1. Completed the stationary check and [manual rightward tilt](docs/servo-experiment-log.md#2026-12-27--manual-rightward-tilt-and-return) on the current mount. Repeat both if the IMU moves relative to the horn.
 2. With pan fixed, check clearance, cable slack and the separate servo supply. Prepare a loaded open-loop tilt test with PWM on PA7 and IMU data plus the actual PWM update timestamp on the same STM32 clock.
 3. Start with one small step inside the loaded mechanism's verified range. Measure direction, settling and supply behavior before attempting tilt feedback.
 
@@ -34,7 +34,8 @@ If STM32 acquisition blocks progress tonight, use the known ESP8266 streamer to 
 - [x] Measure the local settled-angle change and return consistency on standalone pan.
 - [x] Verify STM32 sensor communication and calibration sanity on the December 25 mount.
 - [x] Verify stationary signal quality and gyro bias on the current horn mount.
-- [ ] Verify the signed tilt axis on the current horn mount.
+- [x] Measure the signed direction of a manual tilt on the current horn mount.
+- [ ] Confirm the loaded joint axis and PWM direction with pan fixed.
 - [x] Record local standalone pan step response and marker-to-motion timing.
 - [ ] Validate pan response with the intended assembly load.
 - [ ] Analyze the measurements and validate a candidate actuator model.
