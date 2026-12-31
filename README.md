@@ -2,6 +2,14 @@
 
 A two-axis gimbal keeps a pointer aimed in its starting direction while the operator turns or inclines the base. One MPU-6500 rides on the **moving tilt horn**, so it senses the motion left over after both servos respond. The STM32 estimates that motion, predicts the effects of earlier commands and computes the next correction. The laptop supervises the session and records the evidence.
 
+## Hardware demo
+
+[<img src="docs/stabilization.jpg" width="520" alt="Watch the wooden pointer as the base rotates and tilts on the blue bench.">](https://ibrahimxfuego.github.io/assets/stabilization.mp4)
+
+[Watch the silent demo · 51 seconds](https://ibrahimxfuego.github.io/assets/stabilization.mp4) · [MP4 in this repository](docs/stabilization.mp4)
+
+Watch the wooden pointer as the base rotates and tilts on the blue bench.
+
 **What counts as success?** If the base turns right and the pan joint turns equally far left, the pointer holds its heading. The IMU then reports close to zero pan error even though the servo moved substantially. The same principle applies to tilt. The system holds a relative direction, with no absolute compass heading or independent measurement of the base.
 
 [Architecture](#system-architecture) · [Hardware](#hardware-and-wiring) · [Estimator](#quaternion-based-error-state-kalman-filter) · [Control](#prediction-and-control) · [Results](#powered-trial) · [Bench procedure](docs/bench.md) · [Offline tests](#offline-reproduction)
