@@ -1,3 +1,0 @@
-# tilt=info ticks=0 update_us=38851156 now_us=85675900 ready=1
-# tilt=hold ticks=1520 update_us=85697982 now_us=85699534 ready=1
-# tilt=info ticks=1520 update_us=85697982 now_us=87229107 ready=1

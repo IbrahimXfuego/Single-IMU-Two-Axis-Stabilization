@@ -1,0 +1,5 @@
+*.csv -text
+*.counts -text
+*.json -text
+*.events.txt -text
+*.png binary

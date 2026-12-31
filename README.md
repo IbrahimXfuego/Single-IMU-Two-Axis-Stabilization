@@ -1,40 +1,59 @@
-# Single-IMU Two-Axis Inertial Stabilization
+# STM32 Pan–Tilt Stabilizer
 
-New, independent project seed. The previous Visual Tracking project is not part of this project. The only inherited material is the existing MPU-6500 calibration, its measurement evidence, associated ESP8266 acquisition firmware and Python tooling.
+A two-axis gimbal uses one MPU-6500 on the tilt horn to hold a relative orientation as the base moves. An STM32F103C6T6A estimates attitude, predicts the effect of delayed servo commands and drives both joints. A Python terminal supervises the run, checks telemetry and logs samples.
 
-**First powered tilt comparison complete.** The [folded-paper trial](results/tilt-loop-comparison-20261227.png) gave 0.752° fixed versus 0.350° feedback RMS error during the hold. Repeat twice more to check consistency. See the [controller procedure](firmware/stm32/imu_diagnostic/TILT_LOOP.md).
+## Powered trial · 31 December 2026
 
-## Hardware and components
+During 62.56 seconds of active wide-mode control, the board reported 1,532 samples at 24.47 Hz. The operator ended the run with STOP. The log contains no faults or sequence gaps.
 
-| Qty | Component | Role |
-|---:|---|---|
-| 1 | STM32F103C6T6A Blue Pill | IMU interface, control loop and servo PWM |
-| 1 | MPU-6500 six-axis IMU | Sole operational sensor, mounted on the tilt horn |
-| 2 | JX PDI-6225MG-300 positional servos | Pan and tilt |
-| 2 | Servo horns | The pan horn supports the tilt servo. The tilt horn carries the IMU. |
-| 1 set | Moving base plate, fasteners and sensor mount | Mechanical support |
-| 1 | External servo power supply | Capacity for simultaneous loaded operation still needs verification |
-| 1 | ST-Link V2 | Programming and debugging |
-| 1 | CP2102 USB-to-serial adapter | Bench measurements |
-| As needed | USB data cables and interconnects | Programming, logging and signal connections |
+| Estimated payload error | Pan | Tilt |
+|---|---:|---:|
+| RMS over active interval | 2.69° | 2.10° |
+| Peak magnitude | 7.56° | 8.52° |
+| Mean during final second | +0.12° | −0.20° |
 
-The ESP8266 NodeMCU was used for [earlier calibration](hardware/phase1_bom.md). The same IMU is used on the STM32 assembly. See the [calibration summary](docs/calibration/summary.md) for its measured identity.
+![Payload errors, modelled actuator angles and predictive lead during the powered trial](results/Wide_Trial.png)
 
-Read [PROJECT_STATUS.md](PROJECT_STATUS.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md) before proceeding. The [calibration summary](docs/calibration/summary.md) explains the measured values. The [original experiment log](EXPERIMENT_LOG.md) records their provenance.
+Pan came within 0.44° of its cutoff. This single hand-driven trial includes quiet periods. It cannot establish repeatability, absolute yaw accuracy or the improvement due to prediction. See the [raw trial](evidence/trials/extended-v2-wide-loaded-20261231-134750.csv), [metrics](results/metrics.json) and [experiment log](docs/experiments.md).
 
-Use the [single-servo bench procedure](docs/single-servo-characterization.md) for the remounted IMU check and actuator tests. Record new sessions in the [characterization log](docs/servo-experiment-log.md).
+## Reproduce the results without hardware
 
-Open [the STM32 signal-check folder](firmware/stm32/servo_signal_check/) as a separate VS Code PlatformIO project. It uses ST-Link V2 to program the STM32F103C6 and generates a fixed pulse for measurement with the servo disconnected.
+From the repository root, use Python 3.11. Only the last two commands require Matplotlib.
 
-The [STM32 IMU diagnostic](firmware/stm32/imu_diagnostic/README.md) provides serial and SWD acquisition with servo outputs inactive. The optional [PA7 bench build](firmware/stm32/imu_diagnostic/README.md#pa7-tilt-bench) records single steps or three bounded round trips. The December 25 captures are under `data/raw/`, with the corresponding reports under `results/`.
+```sh
+python -m unittest discover -s tests -v
+python experiments/models/test_axis.py
+python experiments/models/replay.py
+python analyze.py evidence/trials/extended-v2-wide-loaded-20261231-134750.csv
+python range_report.py
+python -m pip install matplotlib
+python results/plot.py
+```
 
-## Existing ESP8266 calibration tooling
+For the native controller tests, run on a host with GCC.
 
-- Python dependencies: `python -m pip install -r requirements.txt`.
-- Software-only tests: `python -m unittest discover -s tests -v`.
-- Existing PlatformIO environments: `i2c_scanner` and `imu_stream` (NodeMCU ESP8266, not STM32). These are preserved for calibration reproduction.
-- Historical wiring: `hardware/phase1_bom.md`. Historical sensor procedure: `docs/calibration/phase1.md`.
-- Canonical calibration constants: `data/processed/imu-full-20261215-234125.json`.
-- Raw captures (including excluded/unaccepted calibration attempts), fitted parameters, original diagnostic JSON and plots are preserved and deliberately not gitignored. Do not alter raw captures. Check the experiment log and fit report to distinguish accepted from rejected runs.
+```sh
+gcc -I. -std=c11 -Wall -Wextra -Werror -O2 tests/test_extended.c -lm -o test_extended
+./test_extended
+```
 
-The designated GitHub remote is [IbrahimXfuego/stabilization](https://github.com/IbrahimXfuego/stabilization). Check [PROJECT_STATUS.md](PROJECT_STATUS.md) for publication status. Exclude credentials, build outputs and local caches.
+## Hardware and operation
+
+Open this folder directly in PlatformIO. The only environment is `dual_extended`. The STM32 has 32 KB flash and 10 KB SRAM. The sensor uses I²C address 0x68 and returns WHO_AM_I 0x70.
+
+| STM32 pin | Connection |
+|---|---|
+| PB6 / PB7 | MPU-6500 SCL / SDA, sensor powered from 3.3 V |
+| PA6 / PA7 | Pan / tilt positional servo signal |
+| PA9 / PA10 | CP2102 RX / TX, 3.3 V logic, 115200 baud |
+| GND | Common reference for board, IMU, adapter and separate servo supplies |
+
+Read the [bench procedure](docs/bench.md) before powering either servo. Keep a physical cutoff accessible. The controller needs a live host heartbeat. Removing PWM does not isolate motor power.
+
+## Implementation
+
+- [Firmware](src/main.c) acquires the IMU, handles the serial protocol, schedules decisions and checks PWM on the MCU pins.
+- [Error-state Kalman filter](src/eskf.c) estimates quaternion attitude and gyro bias. Gravity constrains tilt. Relative heading drifts over time.
+- [Prediction](src/prediction.h) uses timestamped commands and [measured curves](src/wide_map.h) to approximate joint motion. The inferred base motion depends on the actuator model.
+- [Wide controller](src/extended.h) combines PI feedback, bounded lead, reversal compensation and a shared travel budget.
+- [Supervisor](control.py) records new trials in a local captures directory. Archived evidence stays separate.

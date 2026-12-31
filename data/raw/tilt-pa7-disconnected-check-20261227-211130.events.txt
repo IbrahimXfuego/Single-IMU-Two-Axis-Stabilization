@@ -1,7 +1,0 @@
-# tilt=info ticks=0 update_us=0 now_us=33451567 ready=1
-# tilt=rejected ticks=0 update_us=0 now_us=33471035 ready=1
-# tilt=hold ticks=1520 update_us=33493656 now_us=33495207 ready=1
-# tilt=info ticks=1520 update_us=33493656 now_us=35021793 ready=1
-# tilt=step ticks=1500 update_us=35844936 now_us=35846467 ready=1
-# tilt=timeout ticks=0 update_us=38851156 now_us=38851165 ready=1
-# tilt=info ticks=0 update_us=38851156 now_us=38871423 ready=1

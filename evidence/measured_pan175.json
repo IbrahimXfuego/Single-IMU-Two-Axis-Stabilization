@@ -1,0 +1,43 @@
+{
+  "axis": "pan",
+  "capture": "pan175-loaded-20261231-101116.csv",
+  "plateaus": [
+    {
+      "ticks": 1495,
+      "samples": 198,
+      "mean_deg": 0.1032,
+      "sd_deg": 0.002856571371417138,
+      "relative_deg": 0.0
+    },
+    {
+      "ticks": 1320,
+      "samples": 50,
+      "mean_deg": -22.8696,
+      "sd_deg": 0.007264525678482817,
+      "relative_deg": -22.9728
+    },
+    {
+      "ticks": 1495,
+      "samples": 50,
+      "mean_deg": -0.2763333333333333,
+      "sd_deg": 0.02994142429626368,
+      "relative_deg": -0.37953333333333333
+    },
+    {
+      "ticks": 1670,
+      "samples": 50,
+      "mean_deg": 22.384733333333333,
+      "sd_deg": 0.0718177941429246,
+      "relative_deg": 22.281533333333332
+    },
+    {
+      "ticks": 1495,
+      "samples": 50,
+      "mean_deg": -0.046533333333333336,
+      "sd_deg": 0.0031594654962860762,
+      "relative_deg": -0.14973333333333333
+    }
+  ],
+  "secant_deg_per_tick": 0.12929809523809524,
+  "limitations": "Single IMU orientation estimate, not independent servo angle. No extrapolation or approved closed-loop limits."
+}

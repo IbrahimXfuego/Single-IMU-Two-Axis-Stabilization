@@ -1,0 +1,12 @@
+# pan=info ticks=0 update_us=93151325 now_us=610620473 ready=1 v=1 pa6=0
+# pan=hold ticks=1520 update_us=610641995 now_us=610643547 ready=1 v=1 pa6=0
+# pan=info ticks=1520 update_us=610641995 now_us=612157854 ready=1 v=1 pa6=1
+# pan=info ticks=1520 update_us=610641995 now_us=622686876 ready=1 v=1 pa6=1
+# pan=step ticks=1500 update_us=624213365 now_us=624214897 ready=1 v=1 pa6=0
+# pan=back ticks=1520 update_us=625955616 now_us=625957167 ready=1 v=1 pa6=0
+# pan=step ticks=1500 update_us=627697865 now_us=627699396 ready=1 v=1 pa6=0
+# pan=back ticks=1520 update_us=629427995 now_us=629429546 ready=1 v=1 pa6=0
+# pan=step ticks=1500 update_us=631158126 now_us=631159657 ready=1 v=1 pa6=0
+# pan=back ticks=1520 update_us=632885226 now_us=632886776 ready=1 v=1 pa6=0
+# pan=timeout ticks=0 update_us=635890985 now_us=635891003 ready=1 v=1 pa6=0
+# pan=info ticks=0 update_us=635890985 now_us=635912492 ready=1 v=1 pa6=0

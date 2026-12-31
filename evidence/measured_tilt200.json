@@ -1,0 +1,43 @@
+{
+  "axis": "tilt",
+  "capture": "tilt200-loaded-20261231-101217.csv",
+  "plateaus": [
+    {
+      "ticks": 1510,
+      "samples": 342,
+      "mean_deg": 0.002266666666666667,
+      "sd_deg": 0.0031084115271666044,
+      "relative_deg": 0.0
+    },
+    {
+      "ticks": 1310,
+      "samples": 50,
+      "mean_deg": -26.4694,
+      "sd_deg": 0.010177098473206308,
+      "relative_deg": -26.471666666666668
+    },
+    {
+      "ticks": 1510,
+      "samples": 50,
+      "mean_deg": -0.23273333333333335,
+      "sd_deg": 0.009066176457336107,
+      "relative_deg": -0.23500000000000001
+    },
+    {
+      "ticks": 1710,
+      "samples": 50,
+      "mean_deg": 28.055600000000002,
+      "sd_deg": 0.01909554921964808,
+      "relative_deg": 28.053333333333335
+    },
+    {
+      "ticks": 1510,
+      "samples": 50,
+      "mean_deg": 1.3430666666666666,
+      "sd_deg": 0.019268166031623835,
+      "relative_deg": 1.3408
+    }
+  ],
+  "secant_deg_per_tick": 0.1363125,
+  "limitations": "Single IMU orientation estimate, not independent servo angle. No extrapolation or approved closed-loop limits."
+}

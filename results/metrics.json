@@ -1,0 +1,59 @@
+{
+  "rows": 1960,
+  "active": 1532,
+  "active_span_s": 62.556557,
+  "mean_hz": 24.47385331644771,
+  "interval_s": [
+    0.040658999999998,
+    0.04268700000000081
+  ],
+  "gravity_used": 1277,
+  "max_calc_ms": 19.291,
+  "median_calc_ms": 16.266,
+  "pan": {
+    "rms_deg": 2.6873736940384605,
+    "range_deg": [
+      -6.298,
+      7.559
+    ],
+    "peak_s": 6.434408,
+    "last_second_mean_deg": 0.11916,
+    "ticks": [
+      1361,
+      1676
+    ],
+    "model_deg": [
+      -17.721,
+      23.13
+    ],
+    "base_proxy_deg": [
+      -25.194,
+      21.122
+    ],
+    "lead_at_cap": 39,
+    "max_tick_step": 6
+  },
+  "tilt": {
+    "rms_deg": 2.098122061134758,
+    "range_deg": [
+      -5.551,
+      8.516
+    ],
+    "peak_s": 31.577977,
+    "last_second_mean_deg": -0.19716,
+    "ticks": [
+      1342,
+      1612
+    ],
+    "model_deg": [
+      -22.442,
+      13.737
+    ],
+    "base_proxy_deg": [
+      -16.2,
+      27.924
+    ],
+    "lead_at_cap": 33,
+    "max_tick_step": 6
+  }
+}

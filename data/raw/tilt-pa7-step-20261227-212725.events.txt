@@ -1,4 +1,0 @@
-# tilt=info ticks=1520 update_us=66950916 now_us=92768126 ready=1 v=2 pa7=0
-# tilt=step ticks=1500 update_us=93605826 now_us=93607357 ready=1 v=2 pa7=0
-# tilt=timeout ticks=0 update_us=96608556 now_us=96608573 ready=1 v=2 pa7=0
-# tilt=info ticks=0 update_us=96608556 now_us=96629814 ready=1 v=2 pa7=0

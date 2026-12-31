@@ -1,1 +1,0 @@
-sequence,mcu_us,accel_x_counts,accel_y_counts,accel_z_counts,gyro_x_counts,gyro_y_counts,gyro_z_counts,temperature_counts,host_received_unix_ns,interval_us,missed_samples,accel_x_m_s2,accel_y_m_s2,accel_z_m_s2,gyro_x_deg_s,gyro_y_deg_s,gyro_z_deg_s,temperature_c,sensor_model
